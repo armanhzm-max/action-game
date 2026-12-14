@@ -1,3 +1,4 @@
+import { getPortraitVisual } from './character/CharacterVisuals';
 import { PortraitId } from '../types/game';
 
 export function drawDetailedPixelPortrait(
@@ -12,21 +13,8 @@ export function drawDetailedPixelPortrait(
   ctx.save();
   ctx.scale(w / 80, h / 80);
 
-  const bgPalettes: Record<PortraitId, [string, string, string]> = {
-    cole: ['#09101d', '#16243d', '#f59e0b'],
-    dante: ['#041018', '#0c2638', '#22d3ee'],
-    marlowe: ['#170d0a', '#301a12', '#ef4444'],
-    elena: ['#081a22', '#133d4b', '#67e8f9'],
-    courier: ['#11161f', '#212a38', '#94a3b8'],
-    vern: ['#180820', '#341042', '#f43f5e'],
-    crane: ['#061714', '#0d3630', '#2dd4bf'],
-    rico: ['#1c0b05', '#3c180c', '#fb923c'],
-    marcus: ['#1c0409', '#400816', '#fb7185'],
-    salazar: ['#180408', '#360812', '#dc2626'],
-    radio: ['#060f1a', '#0c2136', '#38bdf8'],
-  };
-
-  const [bgTop, bgBot, rim] = bgPalettes[portrait] ?? bgPalettes.cole;
+  const visual = getPortraitVisual(portrait);
+  const { backgroundTop: bgTop, backgroundBottom: bgBot, rim } = visual;
 
   // Atmospheric gradient + subtle pixel scanlines
   const g = ctx.createLinearGradient(0, 0, 0, 80);
@@ -92,21 +80,8 @@ export function drawDetailedPixelPortrait(
   const mainCtx = ctx;
   ctx = fCtx;
 
-  const coatColor =
-    portrait === 'cole'
-      ? '#4a3d31'
-      : portrait === 'dante'
-      ? '#0f1c29'
-      : portrait === 'marlowe'
-      ? '#3a221b'
-      : portrait === 'crane'
-      ? '#cbd5e1'
-      : portrait === 'marcus'
-      ? '#4c0519'
-      : portrait === 'salazar'
-      ? '#450a0a'
-      : '#27272a';
-  const coatShade = '#0b101a';
+  const coatColor = visual.coat;
+  const coatShade = visual.coatShade;
 
   // Outer Coat Silhouette
   ctx.fillStyle = coatColor;
@@ -148,26 +123,9 @@ export function drawDetailedPixelPortrait(
   }
 
   // Neck + Chin Shadow
-  const skinBase =
-    portrait === 'marlowe'
-      ? '#b37450'
-      : portrait === 'elena'
-      ? '#f3cbb1'
-      : portrait === 'crane'
-      ? '#c8d4c5'
-      : portrait === 'salazar'
-      ? '#cf9c7c'
-      : '#dfa785';
-  const skinShade =
-    portrait === 'marlowe'
-      ? '#824d30'
-      : portrait === 'elena'
-      ? '#ce987a'
-      : portrait === 'crane'
-      ? '#8fa18e'
-      : '#a87050';
-  const skinHi =
-    portrait === 'marlowe' ? '#cc8e68' : portrait === 'crane' ? '#e2ebe0' : '#f4cbb0';
+  const skinBase = visual.skin;
+  const skinShade = visual.skinShade;
+  const skinHi = visual.skinHighlight;
 
   ctx.fillStyle = skinShade;
   ctx.fillRect(32, 48, 16, 10);
@@ -241,7 +199,7 @@ export function drawDetailedPixelPortrait(
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(29, 31, 7, 4);
     ctx.fillRect(44, 31, 7, 4);
-    ctx.fillStyle = portrait === 'elena' ? '#0e7490' : '#334155';
+    ctx.fillStyle = visual.eyeColor;
     ctx.fillRect(31, 31, 4, 4);
     ctx.fillRect(46, 31, 4, 4);
     ctx.fillStyle = '#020617';

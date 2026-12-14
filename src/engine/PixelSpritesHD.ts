@@ -1,7 +1,7 @@
 import { getArmorDef } from '../story/campaignData';
+import { CHARACTER_VISUALS } from './character/CharacterVisuals';
 import {
   BuildingShellDef,
-  DetectiveId,
   DoorDef,
   EnemyEntity,
   PickupItem,
@@ -1914,72 +1914,8 @@ export function drawDetectiveHD(
     ctx.translate(0, 48);
   }
 
-  const palMap: Record<DetectiveId, {
-    coat: string;
-    coatMid: string;
-    coatShade: string;
-    coatRim: string;
-    hat: string;
-    hatShade: string;
-    hatBand: string;
-    pants: string;
-    pantsShade: string;
-    skin: string;
-    skinMid: string;
-    skinShade: string;
-    hair: string;
-    tie: string;
-  }> = {
-    cole: {
-      coat: '#7d664c',
-      coatMid: '#634f3a',
-      coatShade: '#423324',
-      coatRim: '#b39574',
-      hat: '#3a2d21',
-      hatShade: '#241b13',
-      hatBand: '#d97706',
-      pants: '#242f40',
-      pantsShade: '#151c26',
-      skin: '#ebb891',
-      skinMid: '#d49d74',
-      skinShade: '#a6724e',
-      hair: '#2a1d15',
-      tie: '#991b1b',
-    },
-    dante: {
-      coat: '#142636',
-      coatMid: '#0f1d29',
-      coatShade: '#081018',
-      coatRim: '#22d3ee',
-      hat: '#132433',
-      hatShade: '#0b151e',
-      hatBand: '#22d3ee',
-      pants: '#111a2e',
-      pantsShade: '#0a0f1c',
-      skin: '#e5b695',
-      skinMid: '#ca9a79',
-      skinShade: '#9c6e51',
-      hair: '#151e30',
-      tie: '#0891b2',
-    },
-    marlowe: {
-      coat: '#4a241f',
-      coatMid: '#361915',
-      coatShade: '#210e0b',
-      coatRim: '#ef4444',
-      hat: '#241715',
-      hatShade: '#140c0b',
-      hatBand: '#dc2626',
-      pants: '#211d1b',
-      pantsShade: '#12100e',
-      skin: '#945b38',
-      skinMid: '#784729',
-      skinShade: '#522e19',
-      hair: '#171210',
-      tie: '#b45309',
-    },
-  };
-  const pal = palMap[p.detectiveId];
+  const visual = CHARACTER_VISUALS[p.detectiveId];
+  const pal = visual.sprite;
   const armor = getArmorDef(p.armorTier);
   const flash = p.hitFlashTimer > 0;
 
@@ -2026,11 +1962,11 @@ export function drawDetectiveHD(
     // --- ORGANIC SCULPTED TRENCH COAT & SIGNATURE BACK GEAR ---
     const torsoH = p.crouching ? 36 : 52;
 
-    // Cole's Detective Leather Satchel / Dante's Covert Pack / Marlowe's Ammo Pack
-    if (p.detectiveId === 'cole') {
+    // Signature back gear stays tied to the character identity profile.
+    if (visual.backpack === 'satchel') {
       pxRoundRect(dCtx, -22, torsoY + 6, 9, 22, 2, '#4a2610');
       px(dCtx, -22, torsoY + 10, 9, 3, '#fbbf24');
-    } else if (p.detectiveId === 'dante') {
+    } else if (visual.backpack === 'covert-pack') {
       pxRoundRect(dCtx, -22, torsoY + 4, 10, 24, 2, '#0f172a');
       px(dCtx, -21, torsoY + 9, 4, 10, '#22d3ee');
     } else {
@@ -2138,7 +2074,7 @@ export function drawDetectiveHD(
     px(dCtx, -12, headY + 10, 2, 4, headShd);
 
     if (!flash) {
-      if (p.detectiveId === 'marlowe') {
+      if (visual.signature === 'cigar') {
         px(dCtx, -8, headY + 15, 19, 7, '#171210');
         px(dCtx, -5, headY + 22, 14, 4, '#171210');
         px(dCtx, -2, headY + 26, 8, 2, '#29201c');
@@ -2150,7 +2086,7 @@ export function drawDetectiveHD(
         // Signature cigar
         px(dCtx, 10, headY + 18, 8, 2.5, '#78350f');
         px(dCtx, 17, headY + 18, 2, 2.5, '#f97316');
-      } else if (p.detectiveId === 'dante') {
+      } else if (visual.signature === 'visor') {
         // Covert glowing cyan optical visor & dark half-mask
         pxRoundRect(dCtx, 1, headY + 8, 11, 5, 1, '#042f40');
         px(dCtx, 2, headY + 9, 9, 3, '#22d3ee');
@@ -2176,7 +2112,7 @@ export function drawDetectiveHD(
       }
     }
 
-    if (p.detectiveId === 'dante') {
+    if (visual.signature === 'visor') {
       px(dCtx, -13, headY - 3, 25, 7, pal.hair);
       px(dCtx, -10, headY - 7, 19, 5, '#1e293b');
       px(dCtx, -6, headY - 9, 12, 3, '#334155');
