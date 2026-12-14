@@ -1,4 +1,7 @@
-import { PortraitId } from '../types/game';
+import { getPortraitVisual } from './character/CharacterVisuals';
+import { getEnemyVisual } from './character/EnemyVisuals';
+import { getKeeperVisual } from './character/NpcVisuals';
+import { EnemyType, PortraitId, SaveRoomKeeperId } from '../types/game';
 
 export function drawDetailedPixelPortrait(
   ctx: CanvasRenderingContext2D,
@@ -12,21 +15,8 @@ export function drawDetailedPixelPortrait(
   ctx.save();
   ctx.scale(w / 80, h / 80);
 
-  const bgPalettes: Record<PortraitId, [string, string, string]> = {
-    cole: ['#09101d', '#16243d', '#f59e0b'],
-    dante: ['#041018', '#0c2638', '#22d3ee'],
-    marlowe: ['#170d0a', '#301a12', '#ef4444'],
-    elena: ['#081a22', '#133d4b', '#67e8f9'],
-    courier: ['#11161f', '#212a38', '#94a3b8'],
-    vern: ['#180820', '#341042', '#f43f5e'],
-    crane: ['#061714', '#0d3630', '#2dd4bf'],
-    rico: ['#1c0b05', '#3c180c', '#fb923c'],
-    marcus: ['#1c0409', '#400816', '#fb7185'],
-    salazar: ['#180408', '#360812', '#dc2626'],
-    radio: ['#060f1a', '#0c2136', '#38bdf8'],
-  };
-
-  const [bgTop, bgBot, rim] = bgPalettes[portrait] ?? bgPalettes.cole;
+  const visual = getPortraitVisual(portrait);
+  const { backgroundTop: bgTop, backgroundBottom: bgBot, rim } = visual;
 
   // Atmospheric gradient + subtle pixel scanlines
   const g = ctx.createLinearGradient(0, 0, 0, 80);
@@ -92,21 +82,8 @@ export function drawDetailedPixelPortrait(
   const mainCtx = ctx;
   ctx = fCtx;
 
-  const coatColor =
-    portrait === 'cole'
-      ? '#4a3d31'
-      : portrait === 'dante'
-      ? '#0f1c29'
-      : portrait === 'marlowe'
-      ? '#3a221b'
-      : portrait === 'crane'
-      ? '#cbd5e1'
-      : portrait === 'marcus'
-      ? '#4c0519'
-      : portrait === 'salazar'
-      ? '#450a0a'
-      : '#27272a';
-  const coatShade = '#0b101a';
+  const coatColor = visual.coat;
+  const coatShade = visual.coatShade;
 
   // Outer Coat Silhouette
   ctx.fillStyle = coatColor;
@@ -148,26 +125,9 @@ export function drawDetailedPixelPortrait(
   }
 
   // Neck + Chin Shadow
-  const skinBase =
-    portrait === 'marlowe'
-      ? '#b37450'
-      : portrait === 'elena'
-      ? '#f3cbb1'
-      : portrait === 'crane'
-      ? '#c8d4c5'
-      : portrait === 'salazar'
-      ? '#cf9c7c'
-      : '#dfa785';
-  const skinShade =
-    portrait === 'marlowe'
-      ? '#824d30'
-      : portrait === 'elena'
-      ? '#ce987a'
-      : portrait === 'crane'
-      ? '#8fa18e'
-      : '#a87050';
-  const skinHi =
-    portrait === 'marlowe' ? '#cc8e68' : portrait === 'crane' ? '#e2ebe0' : '#f4cbb0';
+  const skinBase = visual.skin;
+  const skinShade = visual.skinShade;
+  const skinHi = visual.skinHighlight;
 
   ctx.fillStyle = skinShade;
   ctx.fillRect(32, 48, 16, 10);
@@ -241,7 +201,7 @@ export function drawDetailedPixelPortrait(
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(29, 31, 7, 4);
     ctx.fillRect(44, 31, 7, 4);
-    ctx.fillStyle = portrait === 'elena' ? '#0e7490' : '#334155';
+    ctx.fillStyle = visual.eyeColor;
     ctx.fillRect(31, 31, 4, 4);
     ctx.fillRect(46, 31, 4, 4);
     ctx.fillStyle = '#020617';
@@ -389,5 +349,339 @@ export function drawDetailedPixelPortrait(
   }
   ctx.drawImage(fg, 0, 0);
 
+  ctx.restore();
+}
+
+/** Draws a keeper portrait using the same role palette as the in-world NPC. */
+export function drawKeeperPortrait(
+  ctx: CanvasRenderingContext2D,
+  keeperId: SaveRoomKeeperId,
+  w = 80,
+  h = 80
+): void {
+  const visual = getKeeperVisual(keeperId);
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.scale(w / 80, h / 80);
+
+  const bg = ctx.createLinearGradient(0, 0, 0, 80);
+  bg.addColorStop(0, visual.portraitTop);
+  bg.addColorStop(1, visual.portraitBottom);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 80, 80);
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  for (let y = 0; y < 80; y += 2) ctx.fillRect(0, y, 80, 1);
+
+  // Shoulder silhouette and role-colored collar.
+  ctx.fillStyle = '#05080f';
+  ctx.fillRect(7, 55, 66, 25);
+  ctx.fillStyle = visual.coat;
+  ctx.fillRect(10, 57, 60, 23);
+  ctx.fillStyle = visual.coatShade;
+  ctx.fillRect(10, 57, 9, 23);
+  ctx.fillStyle = visual.shirt;
+  ctx.fillRect(30, 56, 20, 24);
+  ctx.fillStyle = visual.tieOrAccent;
+  ctx.fillRect(38, 57, 4, 22);
+  ctx.fillRect(36, 57, 8, 4);
+  ctx.fillStyle = visual.portraitRim;
+  ctx.globalAlpha = 0.7;
+  ctx.fillRect(12, 56, 56, 2);
+  ctx.globalAlpha = 1;
+
+  // Face, hair and readable expression blocks.
+  ctx.fillStyle = '#05080f';
+  ctx.fillRect(20, 19, 40, 38);
+  ctx.fillStyle = visual.skinShade;
+  ctx.fillRect(23, 24, 34, 30);
+  ctx.fillStyle = visual.skin;
+  ctx.fillRect(27, 21, 28, 32);
+  ctx.fillRect(30, 51, 20, 6);
+  ctx.fillStyle = visual.skinHighlight;
+  ctx.fillRect(44, 27, 8, 7);
+  ctx.fillStyle = visual.hair;
+  ctx.fillRect(22, 18, 36, 9);
+  ctx.fillRect(25, 15, 30, 7);
+  if (keeperId === 'helena') {
+    ctx.fillRect(19, 24, 8, 29);
+    ctx.fillRect(53, 24, 8, 26);
+  }
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(28, 31, 8, 4);
+  ctx.fillRect(44, 31, 8, 4);
+  ctx.fillStyle = visual.eye;
+  ctx.fillRect(31, 32, 3, 3);
+  ctx.fillRect(47, 32, 3, 3);
+  ctx.fillStyle = visual.skinShade;
+  ctx.fillRect(38, 35, 4, 8);
+
+  if (visual.glasses) {
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(26, 29, 13, 8);
+    ctx.strokeRect(42, 29, 13, 8);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(39, 32, 4, 2);
+  }
+  if (visual.beard) {
+    ctx.fillStyle = visual.beard;
+    ctx.fillRect(28, 42, 25, 13);
+    ctx.fillStyle = visual.skinShade;
+    ctx.fillRect(35, 43, 10, 3);
+  }
+  if (visual.face === 'weathered') {
+    ctx.fillStyle = visual.tieOrAccent;
+    ctx.fillRect(47, 37, 2, 9);
+  }
+  if (visual.stethoscope) {
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(31, 54);
+    ctx.lineTo(34, 66);
+    ctx.lineTo(40, 70);
+    ctx.lineTo(46, 66);
+    ctx.lineTo(49, 54);
+    ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(37, 66, 7, 7);
+  }
+
+  // Headwear silhouettes mirror drawSaveRoomKeeperHD.
+  ctx.fillStyle = visual.hatColor;
+  if (visual.hatKind === 'police' || visual.hatKind === 'captain') {
+    ctx.fillRect(19, 17, 42, 6);
+    ctx.fillRect(25, 9, 30, 11);
+    ctx.fillStyle = visual.hatTrim;
+    ctx.fillRect(22, 19, 36, 3);
+    ctx.fillRect(38, 11, 5, 4);
+  } else if (visual.hatKind === 'hardhat') {
+    ctx.fillRect(20, 18, 40, 6);
+    ctx.fillRect(27, 11, 26, 10);
+    ctx.fillStyle = visual.hatTrim;
+    ctx.fillRect(37, 9, 7, 5);
+  } else if (visual.hatKind === 'flatcap') {
+    ctx.fillRect(21, 16, 37, 8);
+    ctx.fillRect(17, 22, 43, 4);
+    ctx.fillStyle = visual.hatTrim;
+    ctx.fillRect(30, 22, 24, 2);
+  } else if (visual.hatKind === 'beret') {
+    ctx.fillRect(19, 13, 39, 10);
+    ctx.fillRect(25, 10, 27, 6);
+    ctx.fillStyle = visual.hatTrim;
+    ctx.fillRect(45, 13, 5, 5);
+  } else if (visual.hatKind === 'headband') {
+    ctx.fillRect(20, 24, 40, 6);
+    ctx.fillRect(16, 25, 8, 9);
+    ctx.fillStyle = visual.hatTrim;
+    ctx.fillRect(23, 25, 34, 2);
+  } else if (visual.hatKind === 'visor') {
+    ctx.fillRect(20, 21, 42, 5);
+    ctx.fillRect(24, 17, 34, 4);
+    ctx.fillStyle = visual.hatTrim;
+    ctx.fillRect(22, 22, 38, 2);
+  }
+
+  // Small role prop marks keep the portrait and sprite immediately connected.
+  ctx.fillStyle = visual.tieOrAccent;
+  if (visual.prop === 'coffee') {
+    ctx.fillRect(59, 57, 9, 12);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(61, 59, 5, 3);
+  } else if (visual.prop === 'radio' || visual.prop === 'tablet') {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(57, 55, 12, 17);
+    ctx.fillStyle = visual.portraitRim;
+    ctx.fillRect(60, 59, 6, 6);
+  } else if (visual.prop === 'wrench' || visual.prop === 'caliper') {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(58, 55, 4, 20);
+    ctx.fillRect(58, 54, 10, 4);
+  } else if (visual.prop === 'clipboard') {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(57, 56, 13, 19);
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(60, 59, 7, 2);
+  } else if (visual.prop === 'lantern' || visual.prop === 'compass') {
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(59, 59, 10, 13);
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(62, 62, 4, 5);
+  } else if (visual.prop === 'shotgun') {
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(56, 52, 4, 25);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(53, 67, 10, 5);
+  } else {
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(14, 58, 38, 4);
+    for (let i = 0; i < 5; i++) ctx.fillRect(18 + i * 7, 62 + i * 2, 4, 5);
+  }
+
+  ctx.strokeStyle = visual.portraitRim;
+  ctx.globalAlpha = 0.6;
+  ctx.strokeRect(2, 2, 76, 76);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/** Draws a compact enemy portrait from the same profile used by drawEnemyHD. */
+export function drawEnemyPortrait(
+  ctx: CanvasRenderingContext2D,
+  enemyType: EnemyType,
+  w = 80,
+  h = 80
+): void {
+  const visual = getEnemyVisual(enemyType);
+  const { palette } = visual;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.scale(w / 80, h / 80);
+
+  const bg = ctx.createLinearGradient(0, 0, 0, 80);
+  bg.addColorStop(0, palette.clothShade);
+  bg.addColorStop(1, palette.cloth);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 80, 80);
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  for (let y = 0; y < 80; y += 2) ctx.fillRect(0, y, 80, 1);
+
+  const shoulder = Math.min(70, Math.round(48 * visual.proportions.shoulderScale));
+  ctx.fillStyle = '#05080f';
+  ctx.fillRect((80 - shoulder) / 2 - 4, 55, shoulder + 8, 25);
+  ctx.fillStyle = palette.cloth;
+  ctx.fillRect((80 - shoulder) / 2, 56, shoulder, 24);
+  ctx.fillStyle = palette.clothShade;
+  ctx.fillRect((80 - shoulder) / 2, 57, 7, 23);
+  ctx.fillStyle = palette.trim;
+  ctx.fillRect(30, 57, 20, 3);
+
+  ctx.fillStyle = '#05080f';
+  ctx.fillRect(20, 18, 40, 39);
+  ctx.fillStyle = palette.skinShade;
+  ctx.fillRect(23, 24, 34, 30);
+  ctx.fillStyle = palette.skin;
+  ctx.fillRect(27, 21, 29, 32);
+  ctx.fillStyle = palette.skinHighlight;
+  ctx.fillRect(45, 27, 8, 7);
+  ctx.fillStyle = palette.eye;
+  ctx.fillRect(30, 32, 5, 4);
+  ctx.fillRect(46, 32, 5, 4);
+
+  if (visual.face === 'respirator' || visual.face === 'mask' || visual.face === 'gas-mask') {
+    ctx.fillStyle = palette.clothShade;
+    ctx.fillRect(27, 42, 29, 13);
+    ctx.fillStyle = palette.metal;
+    ctx.fillRect(31, 45, 7, 6);
+    ctx.fillRect(45, 45, 7, 6);
+  } else if (visual.face === 'riot-visor' || visual.face === 'lab-visor') {
+    ctx.fillStyle = palette.clothShade;
+    ctx.fillRect(26, 28, 31, 11);
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(31, 31, 21, 4);
+    ctx.fillStyle = palette.skinHighlight;
+    ctx.fillRect(38, 31, 5, 2);
+  } else if (visual.face === 'jaw-plate') {
+    ctx.fillStyle = palette.metal;
+    ctx.fillRect(31, 44, 23, 11);
+    ctx.fillStyle = palette.wound;
+    ctx.fillRect(38, 46, 8, 3);
+  } else if (visual.face === 'cyst') {
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(28, 44, 22, 10);
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(35, 45, 7, 5);
+    ctx.fillRect(46, 41, 6, 6);
+  } else if (visual.face === 'split-face') {
+    ctx.fillStyle = palette.wound;
+    ctx.fillRect(43, 23, 4, 29);
+    ctx.fillStyle = palette.clothShade;
+    ctx.fillRect(30, 43, 24, 11);
+  } else {
+    ctx.fillStyle = palette.skinShade;
+    ctx.fillRect(36, 41, 10, 3);
+  }
+
+  // Headwear silhouette.
+  ctx.fillStyle = palette.clothShade;
+  if (visual.headwear === 'hood' || visual.headwear === 'hazmat-hood') {
+    ctx.fillRect(20, 18, 40, 9);
+    ctx.fillRect(17, 24, 9, 27);
+    if (visual.headwear === 'hazmat-hood') {
+      ctx.fillStyle = palette.cloth;
+      ctx.fillRect(23, 17, 34, 5);
+      ctx.fillStyle = palette.trim;
+      ctx.fillRect(25, 22, 29, 3);
+    }
+  } else if (visual.headwear === 'iron-helmet' || visual.headwear === 'riot-helmet') {
+    ctx.fillRect(19, 18, 42, 11);
+    ctx.fillRect(14, 26, 52, 5);
+    ctx.fillStyle = palette.metal;
+    ctx.fillRect(24, 18, 31, 3);
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(28, 25, 23, 3);
+  } else if (visual.headwear === 'bandana') {
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(19, 20, 42, 7);
+    ctx.fillRect(53, 25, 9, 11);
+  } else if (visual.headwear === 'guard-cap' || visual.headwear === 'fedora' || visual.headwear === 'officer-cap') {
+    ctx.fillRect(20, 17, 39, 9);
+    ctx.fillRect(14, 24, 53, 5);
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(25, 23, 29, 3);
+  } else if (visual.headwear === 'enforcer-crown') {
+    ctx.fillRect(18, 23, 46, 6);
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(24, 12, 5, 12);
+    ctx.fillRect(37, 9, 6, 15);
+    ctx.fillRect(51, 12, 5, 12);
+  } else if (visual.headwear === 'respirator' || visual.headwear === 'bio-visor') {
+    ctx.fillRect(18, 21, 45, 7);
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(25, 24, 30, 3);
+  } else if (visual.headwear === 'crimson-poncho') {
+    ctx.fillRect(17, 20, 47, 9);
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(25, 25, 28, 3);
+  }
+
+  if (visual.accessory === 'chemical-vials' || visual.accessory === 'bio-canisters') {
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(13, 47, 7, 23);
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(60, 48, 7, 22);
+  } else if (visual.accessory === 'riot-shield') {
+    ctx.fillStyle = palette.clothShade;
+    ctx.fillRect(59, 43, 13, 29);
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(62, 48, 7, 12);
+  } else if (visual.accessory === 'crystal-arm') {
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(57, 40, 7, 28);
+    ctx.fillStyle = palette.skinHighlight;
+    ctx.fillRect(63, 37, 5, 13);
+  } else if (visual.accessory === 'bandolier') {
+    ctx.strokeStyle = palette.leather;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(25, 58);
+    ctx.lineTo(55, 78);
+    ctx.stroke();
+    ctx.fillStyle = palette.trim;
+    for (let i = 0; i < 4; i++) ctx.fillRect(33 + i * 6, 62 + i * 3, 4, 5);
+  } else if (visual.accessory === 'officer-medal') {
+    ctx.fillStyle = palette.trim;
+    ctx.fillRect(38, 58, 6, 10);
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(39, 62, 4, 4);
+  }
+
+  ctx.strokeStyle = palette.accent;
+  ctx.globalAlpha = 0.7;
+  ctx.strokeRect(2, 2, 76, 76);
+  ctx.globalAlpha = 1;
   ctx.restore();
 }

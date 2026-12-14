@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { getCharacterVisual, getDefaultCharacterWeapon } from '../engine/character/CharacterVisuals';
 import { drawDetectiveHD } from '../engine/PixelSpritesHD';
 import { DetectiveId, PlayerState } from '../types/game';
 
@@ -27,9 +28,8 @@ export const CharacterPreviewCanvas: React.FC<CharacterPreviewCanvasProps> = ({
     const ctx = c.getContext('2d');
     if (!ctx) return;
 
-    const defaultWpn =
-      weaponId ??
-      (detectiveId === 'dante' ? 'silenced' : detectiveId === 'marlowe' ? 'shotgun' : 'revolver');
+    const visual = getCharacterVisual(detectiveId);
+    const defaultWpn = weaponId ?? getDefaultCharacterWeapon(detectiveId);
 
     let animId = 0;
     const t0 = performance.now();
@@ -48,19 +48,18 @@ export const CharacterPreviewCanvas: React.FC<CharacterPreviewCanvasProps> = ({
         height * 0.55,
         width * 0.65
       );
-      const glowCol =
-        detectiveId === 'dante'
-          ? 'rgba(34, 211, 238, 0.24)'
-          : detectiveId === 'marlowe'
-          ? 'rgba(239, 68, 68, 0.24)'
-          : 'rgba(245, 158, 11, 0.24)';
-      grad.addColorStop(0, glowCol);
-      grad.addColorStop(1, 'rgba(6, 9, 17, 0.94)');
+      grad.addColorStop(0, visual.studio.glow);
+      grad.addColorStop(1, visual.studio.shadow);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
-      // Floor rim line
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+      // Character-specific light shaft and floor rim keep the selection studio
+      // readable even when cards are rendered at compact mobile sizes.
+      ctx.fillStyle = visual.studio.glow;
+      ctx.globalAlpha = 0.32;
+      ctx.fillRect(width / 2 - 1, 8, 2, height - 24);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = visual.studio.floor;
       ctx.fillRect(10, height - 16, width - 20, 2);
 
       // Scale sprite cleanly into studio frame
@@ -131,6 +130,9 @@ export const CharacterPreviewCanvas: React.FC<CharacterPreviewCanvasProps> = ({
       width={width}
       height={height}
       className={className}
+      role="img"
+      aria-label={`${detectiveId} character preview`}
+      data-character-id={detectiveId}
       style={{ imageRendering: 'pixelated', display: 'block' }}
     />
   );

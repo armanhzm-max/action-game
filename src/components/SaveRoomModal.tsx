@@ -4,6 +4,7 @@ import { restInSaveRoom } from '../engine/GameSimulation';
 import { tr } from '../i18n/translations';
 import { DETECTIVES, getArmorDef, WEAPONS } from '../story/campaignData';
 import { GameWorld, Language, SaveRoomDef } from '../types/game';
+import { KeeperPortrait } from './KeeperPortrait';
 import { PixelPortrait } from './PixelPortrait';
 
 interface SaveRoomModalProps {
@@ -58,11 +59,18 @@ export const SaveRoomModal: React.FC<SaveRoomModalProps> = ({
 
         {saveRoom.keeperNameFa && (
           <div className="saveroom-toast" style={{ background: 'rgba(15, 23, 42, 0.85)', borderColor: '#34d399', color: '#e2e8f0' }}>
-            <div>
-              <strong style={{ color: '#6ee7b7' }}>👤 {saveRoom.keeperNameFa}</strong>{' '}
-              <span style={{ opacity: 0.85, fontSize: '0.88em' }}>({saveRoom.keeperRoleFa})</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              {saveRoom.keeperId && (
+                <div className="det-portrait-frame sm" style={{ borderColor: '#34d399', flexShrink: 0 }}>
+                  <KeeperPortrait keeperId={saveRoom.keeperId} size={56} />
+                </div>
+              )}
+              <div>
+                <strong style={{ color: '#6ee7b7' }}>👤 {saveRoom.keeperNameFa}</strong>{' '}
+                <span style={{ opacity: 0.85, fontSize: '0.88em' }}>({saveRoom.keeperRoleFa})</span>
+                {saveRoom.keeperGreetingFa && <div style={{ marginTop: 4 }}>{saveRoom.keeperGreetingFa}</div>}
+              </div>
             </div>
-            {saveRoom.keeperGreetingFa && <div style={{ marginTop: 4 }}>{saveRoom.keeperGreetingFa}</div>}
           </div>
         )}
 
