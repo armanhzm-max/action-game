@@ -1,0 +1,31 @@
+{
+  "appId": "com.leadennight.ravenport",
+  "productName": "Leaden Night - شب سربی",
+  "directories": {
+    "output": "release-windows",
+    "buildResources": "public"
+  },
+  "files": [
+    "dist/**/*",
+    "desktop/**/*",
+    "public/icon-512.png",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "public/icon-512.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true
+  }
+}

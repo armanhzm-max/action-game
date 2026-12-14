@@ -1,0 +1,30 @@
+{
+  "name": "leaden-night-action-game",
+  "version": "1.0.0",
+  "description": "شبِ سربی: پرونده‌های ریون‌پورت — بازی اکشن کارآگاهی پیکسلی دوبعدی در دنیای زامبی و مافیا",
+  "main": "desktop/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "desktop:run": "npm run build && npx electron .",
+    "build:windows": "npm run build && npx electron-builder --config electron-builder.json --win",
+    "android:init": "npm run build && npx cap add android",
+    "android:sync": "npm run build && npx cap sync android",
+    "build:android": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.14",
+    "@vitejs/plugin-react": "^6.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
