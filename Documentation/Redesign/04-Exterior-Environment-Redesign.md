@@ -11,7 +11,7 @@
 
 ## 1. Summary
 
-The existing city already had detailed procedural shells (`drawBuildingShellHD`), a six-layer parallax compositor (`ParallaxRenderer`), and a biome atlas (`PixelArtAtlas`). Phase 4 adds a dedicated exterior dressing layer on top of that foundation rather than replacing it. A new module, `src/engine/ExteriorDetails.ts`, draws non-colliding exterior detail — rooftop silhouettes, facade attachments, storefront hardware, street furniture, wet-street light spill, and a third distant parallax layer — and is invoked from four points inside `ParallaxRenderer.render()`.
+The existing city already had detailed procedural shells (`drawBuildingShellHD`), a multi-layer parallax compositor (`ParallaxRenderer`), and a biome atlas (`PixelArtAtlas`). Phase 4 adds a dedicated exterior dressing layer on top of that foundation rather than replacing it. A new module, `src/engine/ExteriorDetails.ts`, draws non-colliding exterior detail — rooftop silhouettes, facade attachments, storefront hardware, street furniture, wet-street light spill, and an additional distant rooftop layer — and is invoked from four points inside `ParallaxRenderer.render()`.
 
 The result is a denser, more legible street picture in every district while keeping all collision geometry, building interiors, the simulation grid (`480×270`, `groundY = 228`) and the existing asset pipeline untouched.
 
