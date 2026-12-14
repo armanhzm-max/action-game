@@ -1,0 +1,22 @@
+{
+  "name": "شبِ سربی — Leaden Night",
+  "short_name": "شبِ سربی",
+  "description": "بازی اکشن پیکسلی کارآگاهی نوار در دنیای زامبی و مافیا برای ویندوز، اندروید و وب",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#08090e",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

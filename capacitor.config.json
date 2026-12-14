@@ -1,0 +1,18 @@
+{
+  "appId": "com.leadennight.ravenport",
+  "appName": "Leaden Night",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#08090e",
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#08090e"
+    }
+  }
+}
