@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createInitialWorld } from '../../engine/GameSimulation';
 import { SEASONS } from '../../levels/seasons';
-import { CampaignProgress, GameSettings, Language } from '../../types/game';
+import { CampaignProgress, GameSettings, Language, SaveRoomSnapshot } from '../../types/game';
 import { AchievementsModal } from '../AchievementsModal';
 import { CaseBoardModal } from '../CaseBoardModal';
 import { CreditsModal } from '../CreditsModal';
@@ -13,11 +13,37 @@ import { MainMenu } from '../MainMenu';
 import { MusicMenuModal } from '../MusicMenuModal';
 import { PauseModal } from '../PauseModal';
 import { SaveRoomModal } from '../SaveRoomModal';
+import { SaveLoadModal } from '../SaveLoadModal';
 import { SettingsModal } from '../SettingsModal';
 import { ShopModal } from '../ShopModal';
 import { WorldMapModal } from '../WorldMapModal';
 
 const noop = () => {};
+
+const SAMPLE_SAVE: SaveRoomSnapshot = {
+  seasonId: 'season1',
+  detectiveId: 'cole',
+  saveRoomId: 'clinic-safe-room',
+  saveRoomLabelFa: 'اتاق امن درمانگاه',
+  savedAtIso: '2026-12-13T21:20:00.000Z',
+  playerX: 240,
+  playerY: 400,
+  hp: 82,
+  cash: 165,
+  medkits: 1,
+  armorTier: 1,
+  staminaLevel: 1,
+  activeWeapon: 'revolver',
+  unlockedWeapons: ['revolver', 'silenced'],
+  weaponLevels: { revolver: 2, silenced: 1, magnum: 1, smg: 1, shotgun: 1 },
+  magAmmo: { revolver: 6, silenced: 10, magnum: 0, smg: 0, shotgun: 0 },
+  reserveAmmo: { revolver: 18, silenced: 30, magnum: 0, smg: 0, shotgun: 0 },
+  collectedClueIds: ['clue-s1-boots'],
+  solvedGateIds: [],
+  collectedPickupIds: [],
+  deadEnemyIndices: [],
+  bossDefeated: false,
+};
 
 const SAMPLE_PROGRESS: CampaignProgress = {
   selectedDetective: 'cole',
@@ -169,6 +195,18 @@ describe('UI Components SSR & Bilingual Rendering (FA/EN)', () => {
         />
       );
       expect(srHtml).toContain('saveroom-modal');
+      const saveLoadHtml = renderToStaticMarkup(
+        <SaveLoadModal savedRun={SAMPLE_SAVE} lang={lang} onLoad={noop} onClose={noop} />
+      );
+      expect(saveLoadHtml).toContain('save-load-modal');
+      expect(saveLoadHtml).toContain('aria-modal="true"');
+      expect(saveLoadHtml).toContain(lang === 'en' ? 'Load saved case' : 'بارگذاری پرونده');
+      expect(saveLoadHtml).not.toContain('disabled=""');
+      const emptySaveLoadHtml = renderToStaticMarkup(
+        <SaveLoadModal savedRun={null} lang={lang} onLoad={noop} onClose={noop} />
+      );
+      expect(emptySaveLoadHtml).toContain(lang === 'en' ? 'No case file saved yet' : 'هنوز پرونده‌ای ذخیره نشده');
+      expect(emptySaveLoadHtml).toContain('disabled=""');
 
       const boardHtml = renderToStaticMarkup(
         <CaseBoardModal
