@@ -716,9 +716,12 @@ class SoundEngine {
     throat.frequency.exponentialRampToValueAtTime(isHeavy ? 180 : 320, now + dur);
     throat.Q.value = 2.6;
 
+    // Route the vocal layer through the same SFX bus scaling as every other
+    // procedural effect so mute and sfxVolume apply to zombie throat sounds too.
+    const vocalPeak = Math.max(0.0005, (headshot ? 0.13 : 0.17) * (this.muted ? 0 : this.sfxVolume));
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(headshot ? 0.13 : 0.17, now + 0.022);
+    g.gain.linearRampToValueAtTime(vocalPeak, now + 0.022);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc.connect(throat);

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createInitialWorld } from '../../engine/GameSimulation';
-import { SEASONS } from '../../levels/seasons';
+import { SEASONS, WAVE_ARENA_SEASON } from '../../levels/seasons';
 import { CampaignProgress, GameSettings, Language } from '../../types/game';
 import { AchievementsModal } from '../AchievementsModal';
 import { CaseBoardModal } from '../CaseBoardModal';
@@ -127,6 +127,7 @@ describe('UI Components SSR & Bilingual Rendering (FA/EN)', () => {
           onResume={noop}
           onOpenWorldMap={noop}
           onOpenInventory={noop}
+          onOpenBoard={noop}
           onOpenSettings={noop}
           onOpenMusic={noop}
           onOpenAchievements={noop}
@@ -188,4 +189,39 @@ describe('UI Components SSR & Bilingual Rendering (FA/EN)', () => {
       expect(musicHtml).toContain('music-menu-modal');
     });
   }
+
+  it('keeps the district world map unreachable while playing Wave Survival', () => {
+    const wavesWorld = createInitialWorld(WAVE_ARENA_SEASON, 'cole', { mode: 'waves' });
+    wavesWorld.activeDialogue = null;
+    const hudHtml = renderToStaticMarkup(
+      <HUD
+        world={wavesWorld}
+        settings={makeSettings('en')}
+        onSelectWeapon={noop}
+        onToggleFlashlight={noop}
+        onUseMedkit={noop}
+        onOpenInventory={noop}
+        onOpenWorldMap={noop}
+        onOpenPause={noop}
+        onOpenMusicMenu={noop}
+      />
+    );
+    expect(hudHtml).toContain('minimap-btn-locked');
+    expect(hudHtml).toContain('aria-disabled="true"');
+    expect(hudHtml).toContain('disabled=""');
+
+    const mapHtml = renderToStaticMarkup(
+      <WorldMapModal
+        lang="en"
+        world={wavesWorld}
+        progress={SAMPLE_PROGRESS}
+        currentSeasonId="season3"
+        onTravelToDistrict={noop}
+        onClose={noop}
+      />
+    );
+    expect(mapHtml).toContain('worldmap-wave-note');
+    expect(mapHtml).toContain('The district world map is unavailable in Wave Survival.');
+    expect(mapHtml).not.toContain('btn-cure');
+  });
 });

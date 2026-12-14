@@ -7,10 +7,12 @@ interface PauseModalProps {
   onResume: () => void;
   onOpenWorldMap: () => void;
   onOpenInventory: () => void;
+  onOpenBoard?: () => void;
   onOpenSettings: () => void;
   onOpenMusic: () => void;
   onOpenAchievements: () => void;
   onBackToMenu: () => void;
+  worldMapDisabled?: boolean;
 }
 
 export const PauseModal: React.FC<PauseModalProps> = ({
@@ -18,10 +20,12 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onResume,
   onOpenWorldMap,
   onOpenInventory,
+  onOpenBoard = () => undefined,
   onOpenSettings,
   onOpenMusic,
   onOpenAchievements,
   onBackToMenu,
+  worldMapDisabled = false,
 }) => {
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
   return (
@@ -41,11 +45,19 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           <button className="btn-primary mm-btn-hero full-w" onClick={onResume}>
             ▶ {tr(lang, 'resumeGame')}
           </button>
-          <button className="btn-ghost full-w" onClick={onOpenWorldMap}>
+          <button
+            className="btn-ghost full-w"
+            onClick={onOpenWorldMap}
+            disabled={worldMapDisabled}
+            title={worldMapDisabled ? tr(lang, 'worldMapWaveLocked') : undefined}
+          >
             🗺 {tr(lang, 'worldMapBtn')} [M]
           </button>
           <button className="btn-ghost full-w" onClick={onOpenInventory}>
             🎒 {tr(lang, 'inventoryBtn')} [Tab]
+          </button>
+          <button className="btn-ghost full-w" onClick={onOpenBoard}>
+            📋 {tr(lang, 'caseBoard')}
           </button>
           <button className="btn-ghost full-w" onClick={onOpenAchievements}>
             🏆 {tr(lang, 'achievementsBtn')}

@@ -123,6 +123,38 @@ describe('GameSimulation across all 5 Seasons & 3 Detectives', () => {
     expect(world.player.grounded).toBe(false);
   });
 
+  it('lands enemies on building roofs instead of letting them fall through', () => {
+    const world = createInitialWorld(SEASONS.season1, 'cole');
+    world.activeDialogue = null;
+    const building = world.buildings.find((b) => b.id === 's1-bldg-pawn');
+    expect(building).toBeDefined();
+    const roofY = building!.y - building!.h;
+
+    // Drop a zombie from above the roof while the player stands directly
+    // beneath it, so the zombie has no horizontal reason to leave the roof.
+    const zombie = spawnEnemy(
+      'zombie-shambler',
+      building!.x + building!.w / 2,
+      roofY - 48,
+      building!.x + 10,
+      building!.x + building!.w - 10
+    );
+    zombie.state = 'alert';
+    zombie.alertTargetX = world.player.x + world.player.w / 2;
+    world.enemies.push(zombie);
+    world.player.x = building!.x + building!.w / 2 - world.player.w / 2;
+    world.player.y = world.season.groundY - world.player.h;
+
+    const inp = emptyInput();
+    for (let i = 0; i < 60; i++) stepWorld(world, inp, 0.016);
+
+    const landed = world.enemies.find((e) => e.id === zombie.id);
+    expect(landed).toBeDefined();
+    expect(landed!.state).not.toBe('dead');
+    expect(landed!.y + landed!.h).toBeCloseTo(roofY, 1);
+    expect(landed!.y + landed!.h).toBeLessThan(world.season.groundY - 1);
+  });
+
   it('supports all 5 weapons including piercing Magnum rounds and SMG autoFire once earned/carried over', () => {
     const world = createInitialWorld(SEASONS.season5, 'marlowe', {
       carryOver: { storyUnlockedWeapons: ['revolver', 'magnum', 'smg', 'shotgun'] },
