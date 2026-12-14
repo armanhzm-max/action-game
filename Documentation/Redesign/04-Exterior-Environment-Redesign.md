@@ -114,10 +114,10 @@ No other files were touched. In particular, `src/engine/PixelArtAtlas.ts`, `src/
 
 | Command | Result |
 | --- | --- |
-| `npm ci` | Clean install; lockfile restored afterwards to avoid unrelated churn. |
+| `npm ci` | Clean install (`found 0 vulnerabilities`); `package-lock.json` unchanged, no churn committed. |
 | `npm test` (`vitest run`) | **37 / 37 passing** — 29 `GameSimulation`, 3 `UiRender`, 1 `AudioEngine`, 4 new `ExteriorSnapshot` tests. |
 | `npx tsc -b` | Clean (strict mode, `noUnusedLocals` / `noUnusedParameters`). |
-| `npm run build` | Success. `index-BK5HpL8x.js` 613.21 kB (gzip 188.54 kB), `index-DTbwuDSO.css` 45.95 kB (gzip 9.32 kB); only the pre-existing >500 kB chunk-size advisory. |
+| `npm run build` | Success. `index-DWJIs4qk.js` 613.52 kB (gzip 188.67 kB), `index-DTbwuDSO.css` 45.95 kB (gzip 9.32 kB); only the pre-existing >500 kB chunk-size advisory. |
 | `git diff --check` | No whitespace errors or conflict markers. |
 
 ### 6.2 What the new tests assert
@@ -143,7 +143,7 @@ The brief asks for gameplay screenshots of every redesigned district compared ag
 2. **Procedural, not bespoke** — the detail is generated from biome palettes and building geometry. It is intentionally denser and more varied than the previous flat shells, but it is not hand-authored per-building artwork; buildings of the same `kind` in the same district share the same rooftop/furniture vocabulary.
 3. **Midground atlas untouched** — the ten 0.42× midground archetypes already carry biome-specific silhouettes (containers, cranes, tanks, metro pillars, glass labs). Phase 4 adds a nearer rooftop layer in front of them rather than redrawing those sprites, which keeps the diff reviewable.
 4. **Occlusion trade-off** — raising far silhouettes to 186 units slightly stretches their pixel windows; at the haze levels used (0.52 alpha band) this is indistinguishable at play scale, but it is the one aesthetic compromise in the layer stack.
-5. **Branch rule** — the brief specifies `feature/exterior-environments` branched from `9929845`. This session is pinned by the harness to `arena/3ab0e957-action-game` and exposes no branch-create or branch-switch operation; the harness also forbids pushing to any other branch. The work is therefore committed on the current branch as a separate commit (`feat(phase4): exterior environment redesign`) and `main` was not touched. Reviewers can split it by commit range or cherry-pick it onto `feature/exterior-environments`; no merge was performed.
+5. **Branch rule** — the brief specifies `feature/exterior-environments` branched from `9929845`. This session is pinned by the harness to `arena/3ab0e957-action-game` and exposes no branch-create or branch-switch operation; the harness also forbids pushing to any other branch. The work is therefore committed on the current branch as a separate commit (`53bf6c5 feat(phase4): exterior environment redesign`, on top of `7d7cc7a`) and `main` was not touched. It was pushed to `origin/arena/3ab0e957-action-game`; because the harness pins this session to that branch, the Phase 4 commit appears in the existing PR #3 (`https://github.com/armanhzm-max/action-game/pull/3`) as a distinct, reviewable commit range. Reviewers can split it by commit range or cherry-pick it onto `feature/exterior-environments`; no merge was performed and no branch was created.
 6. **Performance not profiled in a real browser** — the added draw calls are modest (≈200 extra `fillRect` calls per frame at the busiest camera position, plus ≤7 cached rooftop `drawImage` calls), but no frame-time measurement was possible without a GPU/browser harness.
 
 ---
