@@ -1,5 +1,11 @@
 import { GameWorld } from '../types/game';
 import { VIEW_H, VIEW_W } from './GameSimulation';
+import {
+  drawAtmosphericExteriorOverlay,
+  drawBuildingExteriorOverlay,
+  drawDistantRooftops,
+  drawStreetExteriorOverlay,
+} from './ExteriorDetails';
 import { drawColeSprite, drawEnemySprite, PixelArtAtlas } from './PixelArtAtlas';
 
 const HD = 4; // Render internal pixel buffer at 1920x1080 (4x Full-HD micro-pixels!)
@@ -187,7 +193,10 @@ export class ParallaxRenderer {
       const slot = Math.floor(fx / farStep);
       const idx = Math.abs((slot * 5 + (slot >> 2) * 3) % biome.farSilhouettes.length);
       const drawX = fx - farParallax;
-      ctx.drawImage(biome.farSilhouettes[idx], drawX, groundY - 160, 96, 160);
+      // Distant towers are drawn slightly taller than the midground wall so their
+      // peaks read above it (aerial perspective separation), while their bases
+      // stay hidden behind the 0.42x architecture and the street haze.
+      ctx.drawImage(biome.farSilhouettes[idx], drawX, groundY - 186, 96, 186);
     }
 
     // Sweeping distant quarantine searchlight beam
@@ -226,6 +235,11 @@ export class ParallaxRenderer {
       }
       return false;
     };
+
+    // ------------------------------------------------------------------
+    // LAYER 2A: Additional Distant Rooftop Layer (0.28x, between skyline & midground)
+    // ------------------------------------------------------------------
+    drawDistantRooftops(ctx, camX, groundY, world.season.biome, world.season.accentColor, world.time);
 
     // ------------------------------------------------------------------
     // LAYER 2: Mid-Background Unique Architecture (0.42x, 10 distinct archetypes!)
@@ -354,6 +368,9 @@ export class ParallaxRenderer {
       ctx.globalAlpha = 1;
     }
 
+    // Neon / hazard-light spill and district haze on the wet asphalt
+    drawAtmosphericExteriorOverlay(ctx, world, groundY, world.time, world.season.biome, VIEW_W);
+
     // Active Zombie Acid Pools on Street
     for (const pool of world.acidPools) {
       const alpha = Math.min(1, pool.life / 1.2) * 0.72;
@@ -373,6 +390,10 @@ export class ParallaxRenderer {
       const isInside = world.activeBuildingId === b.id;
       const interiorOpen = isInside || hasOpenDoor || Boolean(cornerSave) || world.doors.every((d) => d.buildingId !== b.id);
       this.atlas.drawBuildingShell(ctx, b, groundY, world.time, reservedLeft, interiorOpen);
+      drawBuildingExteriorOverlay(ctx, b, groundY, world.time, world.season.biome, {
+        isInside,
+        exteriorClosed: !interiorOpen,
+      });
     }
 
     // Searchable Interior Lockers, Cabinets & Medboxes
@@ -412,6 +433,9 @@ export class ParallaxRenderer {
       if (prop.x < camX - 90 || prop.x > camX + VIEW_W + 90) continue;
       this.atlas.drawStreetProp(ctx, prop, world.time);
     }
+
+    // District-Specific Street Furniture (hydrants, poles, trees, barriers...)
+    drawStreetExteriorOverlay(ctx, world, groundY, world.season.biome, camX);
 
     // Mid-Level Checkpoints
     for (const cp of world.checkpoints) {
