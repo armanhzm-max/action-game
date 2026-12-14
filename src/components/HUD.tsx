@@ -54,6 +54,7 @@ export const HUD: React.FC<HUDProps> = ({
   const boss = world.enemies.find((e) => e.isBoss && e.state !== 'dead');
   const musicMuted = audioEngine.isMuted() || !audioEngine.isMusicEnabled();
   const ws = world.waveState;
+  const wavesMode = world.mode === 'waves';
   const districtMeta = getDistrictMeta(world.season.id, lang);
 
   const interactLabel = world.nearbyInteractable
@@ -180,14 +181,26 @@ export const HUD: React.FC<HUDProps> = ({
                 world={world}
                 width={176}
                 height={44}
-                onClick={onOpenWorldMap}
+                interactive={!wavesMode}
+                onClick={wavesMode ? undefined : onOpenWorldMap}
                 title={tr(lang, 'worldMap')}
               />
               <div className="minimap-footer">
                 <span>{districtMeta.shortName}</span>
-                <button type="button" className="mini-link-btn" onClick={onOpenWorldMap}>
-                  🗺 [M]
-                </button>
+                {wavesMode ? (
+                  <button
+                    type="button"
+                    className="mini-link-btn"
+                    disabled
+                    title={tr(lang, 'worldMapWaveLocked')}
+                  >
+                    🔒 [M]
+                  </button>
+                ) : (
+                  <button type="button" className="mini-link-btn" onClick={onOpenWorldMap}>
+                    🗺 [M]
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -256,7 +269,7 @@ export const HUD: React.FC<HUDProps> = ({
           </div>
 
           <div className="hud-panel hud-tools-card">
-            {!settings.showMiniMap && (
+            {!settings.showMiniMap && !wavesMode && (
               <button type="button" className="tool-btn compact" onClick={onOpenWorldMap}>
                 🗺 [M]
               </button>

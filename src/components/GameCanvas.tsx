@@ -57,6 +57,10 @@ interface GameCanvasProps {
   onOpenBoard: () => void;
   onOpenWorldMap: () => void;
   onOpenPause: () => void;
+  onOpenInventory?: () => void;
+  onCloseInventory?: () => void;
+  onToggleInventory?: () => void;
+  inventoryOpen?: boolean;
   onSyncWorld?: (w: GameWorld) => void;
   onOpenMusicMenu: () => void;
   onBackToMainMenu: () => void;
@@ -82,6 +86,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onOpenBoard,
   onOpenWorldMap,
   onOpenPause,
+  onOpenInventory = () => undefined,
+  onCloseInventory = () => undefined,
+  onToggleInventory = () => undefined,
+  inventoryOpen = false,
   onSyncWorld,
   onOpenMusicMenu,
   onBackToMainMenu,
@@ -122,7 +130,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const [touchDevice] = useState(() =>
     typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0)
   );
-  const [inventoryOpen, setInventoryOpen] = useState(false);
 
   const activeCutscene = cutsceneQueue[0] ?? null;
   const lang = settings.language;
@@ -197,14 +204,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       if (e.key === 'Tab') {
         e.preventDefault();
         if (!activeCutscene && !pausedByModal) {
-          setInventoryOpen((v) => !v);
+          onToggleInventory();
         }
         return;
       }
 
       if (e.code === 'KeyI' && !activeCutscene && !pausedByModal) {
         e.preventDefault();
-        setInventoryOpen((v) => !v);
+        onToggleInventory();
         return;
       }
 
@@ -217,7 +224,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
       if (inventoryOpen) {
         if (e.key === 'Escape') {
-          setInventoryOpen(false);
+          onCloseInventory();
         }
         return;
       }
@@ -355,7 +362,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [activeCutscene, inventoryOpen, mode, onOpenPause, onOpenWorldMap, onSyncWorld, pausedByModal]);
+  }, [
+    activeCutscene,
+    inventoryOpen,
+    mode,
+    onCloseInventory,
+    onOpenPause,
+    onOpenWorldMap,
+    onSyncWorld,
+    onToggleInventory,
+    pausedByModal,
+  ]);
 
   useEffect(() => {
     if (!rendererRef.current) {
@@ -544,7 +561,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             onUseMedkit={() => {
               if (useMedkitFromInventory(world)) setHudTick((t) => t + 1);
             }}
-            onOpenInventory={() => setInventoryOpen(true)}
+            onOpenInventory={onOpenInventory}
             onOpenWorldMap={() => {
               onSyncWorld?.(world);
               onOpenWorldMap();
@@ -661,7 +678,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             world={world}
             lang={lang}
             onRefresh={() => setHudTick((t) => t + 1)}
-            onClose={() => setInventoryOpen(false)}
+            onClose={onCloseInventory}
           />
         )}
 

@@ -123,6 +123,7 @@ export const App: React.FC = () => {
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [musicMenuOpen, setMusicMenuOpen] = useState(false);
+  const [inventoryOpen, setInventoryOpen] = useState(false);
   const [previewCutscene, setPreviewCutscene] = useState<CutsceneId | null>(null);
 
   const latestWorldRef = useRef<GameWorld | null>(null);
@@ -162,6 +163,10 @@ export const App: React.FC = () => {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const openInventory = useCallback(() => setInventoryOpen(true), []);
+  const closeInventory = useCallback(() => setInventoryOpen(false), []);
+  const toggleInventory = useCallback(() => setInventoryOpen((open) => !open), []);
+
   const getRecommendedSeason = (): SeasonId => {
     const nextUnfinished = SEASON_ORDER.find(
       (sid) =>
@@ -191,6 +196,8 @@ export const App: React.FC = () => {
     setLoadedSaveForRun(null);
     setDistrictSnapshots({});
     setDistrictCarry(null);
+    setInventoryOpen(false);
+    latestWorldRef.current = null;
     try {
       localStorage.removeItem(SAVEROOM_KEY);
     } catch {
@@ -225,6 +232,8 @@ export const App: React.FC = () => {
     }
     setLoadedSaveForRun(null);
     setDistrictCarry(null);
+    setInventoryOpen(false);
+    latestWorldRef.current = null;
     setGameMode('waves');
     setActiveSeasonId('season3');
     setBoardOpen(false);
@@ -289,9 +298,14 @@ export const App: React.FC = () => {
 
   const handleWorldMapFastTravel = useCallback(
     (targetSeasonId: SeasonId) => {
-      if (screen === 'playing' && latestWorldRef.current && gameMode === 'story') {
-        handleDistrictTransition(latestWorldRef.current, targetSeasonId, 88);
-        return;
+      if (screen === 'playing') {
+        // Wave Survival is an isolated arena; never let its shared season id
+        // leak the player into the story campaign mid-run.
+        if (gameMode === 'waves') return;
+        if (latestWorldRef.current) {
+          handleDistrictTransition(latestWorldRef.current, targetSeasonId, 88);
+          return;
+        }
       }
       if (!progress.selectedDetective) {
         setPendingModeAfterSelect('story');
@@ -314,7 +328,9 @@ export const App: React.FC = () => {
     setBoardOpen(false);
     setWorldMapOpen(false);
     setPauseOpen(false);
+    setInventoryOpen(false);
     setPreviewCutscene(null);
+    latestWorldRef.current = null;
     setScreen('mainmenu');
   };
 
@@ -436,6 +452,10 @@ export const App: React.FC = () => {
           onOpenBoard={() => setBoardOpen(true)}
           onOpenWorldMap={() => setWorldMapOpen(true)}
           onOpenPause={() => setPauseOpen(true)}
+          onOpenInventory={openInventory}
+          onCloseInventory={closeInventory}
+          onToggleInventory={toggleInventory}
+          inventoryOpen={inventoryOpen}
           onSyncWorld={(w) => {
             latestWorldRef.current = w;
           }}
@@ -453,7 +473,12 @@ export const App: React.FC = () => {
             setPauseOpen(false);
             setWorldMapOpen(true);
           }}
+          worldMapDisabled={gameMode === 'waves'}
           onOpenInventory={() => {
+            setPauseOpen(false);
+            setInventoryOpen(true);
+          }}
+          onOpenBoard={() => {
             setPauseOpen(false);
             setBoardOpen(true);
           }}

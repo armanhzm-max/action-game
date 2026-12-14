@@ -7,6 +7,7 @@ interface MiniMapCanvasProps {
   height?: number;
   onClick?: () => void;
   title?: string;
+  interactive?: boolean;
 }
 
 export const MiniMapCanvas: React.FC<MiniMapCanvasProps> = ({
@@ -15,6 +16,7 @@ export const MiniMapCanvas: React.FC<MiniMapCanvasProps> = ({
   height = 46,
   onClick,
   title,
+  interactive = true,
 }) => {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
@@ -121,9 +123,10 @@ export const MiniMapCanvas: React.FC<MiniMapCanvasProps> = ({
   return (
     <button
       type="button"
-      onClick={onClick}
-      className="minimap-btn"
+      onClick={interactive ? onClick : undefined}
+      className={interactive ? 'minimap-btn' : 'minimap-btn minimap-btn-locked'}
       title={title}
+      aria-disabled={interactive ? undefined : true}
     >
       <canvas
         ref={ref}

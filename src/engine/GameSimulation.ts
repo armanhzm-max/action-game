@@ -2038,12 +2038,28 @@ function applyEnemyPhysics(world: GameWorld, en: EnemyEntity, dt: number): void 
       en.y = world.season.groundY - en.h;
       en.vy = 0;
     } else if (en.vy >= 0) {
+      let landed = false;
       for (const plat of world.platforms) {
         if (en.x + en.w > plat.x && en.x < plat.x + plat.w) {
           if (prevBottom <= plat.y + 4 && en.y + en.h >= plat.y) {
             en.y = plat.y - en.h;
             en.vy = 0;
+            landed = true;
             break;
+          }
+        }
+      }
+      // Enemies share the player's 2.5D vertical geometry: they may stand on
+      // building roofs instead of falling straight through them.
+      if (!landed) {
+        for (const b of world.buildings) {
+          const roofY = b.y - b.h;
+          if (en.x + en.w > b.x + 2 && en.x < b.x + b.w - 2) {
+            if (prevBottom <= roofY + 5 && en.y + en.h >= roofY) {
+              en.y = roofY - en.h;
+              en.vy = 0;
+              break;
+            }
           }
         }
       }

@@ -23,6 +23,7 @@ export const WorldMapModal: React.FC<WorldMapModalProps> = ({
   onClose,
 }) => {
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
+  const waveMode = world?.mode === 'waves';
 
   return (
     <div className="noir-modal-backdrop" dir={dir} onClick={onClose}>
@@ -39,14 +40,20 @@ export const WorldMapModal: React.FC<WorldMapModalProps> = ({
 
         <p className="worldmap-sub">{tr(lang, 'worldMapSubtitle')}</p>
 
+        {waveMode && (
+          <p className="worldmap-wave-note" role="status">
+            🔒 {tr(lang, 'worldMapWaveLocked')}
+          </p>
+        )}
+
         <div className="worldmap-transit-line">
           {DISTRICT_ORDER.map((sid, idx) => {
             const season = SEASONS[sid];
             const meta = getDistrictMeta(sid, lang);
-            const isCurrent = sid === currentSeasonId && world !== null;
+            const isCurrent = sid === currentSeasonId && world !== null && !waveMode;
             const unlocked = progress.freeExploreUnlocked || progress.unlockedSeasons.includes(sid);
             const completed = progress.completedSeasons.includes(sid);
-            const canTravel = unlocked && !isCurrent;
+            const canTravel = !waveMode && unlocked && !isCurrent;
 
             const clueCount = season.clues.length;
             const foundCount = isCurrent && world
