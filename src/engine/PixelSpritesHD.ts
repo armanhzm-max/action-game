@@ -1,5 +1,7 @@
 import { getArmorDef } from '../story/campaignData';
 import { CHARACTER_VISUALS } from './character/CharacterVisuals';
+import { getKeeperVisual } from './character/NpcVisuals';
+import { getEnemyVisual } from './character/EnemyVisuals';
 import {
   BuildingShellDef,
   DoorDef,
@@ -1227,83 +1229,7 @@ export function drawSaveRoomKeeperHD(
   // Soft floor contact shadow
   pxRoundRect(ctx, -24, -5, 48, 7, 3, 'rgba(0,0,0,0.45)');
 
-  type KeeperPal = {
-    coat: string;
-    coatShade: string;
-    shirt: string;
-    tieOrAccent: string;
-    pants: string;
-    skin: string;
-    skinShade: string;
-    hair: string;
-    hatKind: 'police' | 'flatcap' | 'hardhat' | 'none' | 'captain' | 'beret' | 'headband' | 'visor';
-    hatColor: string;
-    hatTrim: string;
-    prop: 'coffee' | 'radio' | 'wrench' | 'clipboard' | 'lantern' | 'caliper' | 'tablet' | 'shotgun' | 'compass' | 'ammo-belt';
-    glasses?: boolean;
-    beard?: string;
-    stethoscope?: boolean;
-  };
-
-  const map: Record<SaveRoomKeeperId, KeeperPal> = {
-    curtis: {
-      coat: '#1e3a5f', coatShade: '#0f2138', shirt: '#93c5fd', tieOrAccent: '#fbbf24',
-      pants: '#172554', skin: '#e6b48e', skinShade: '#b8825e', hair: '#3b281c',
-      hatKind: 'police', hatColor: '#1e3a8a', hatTrim: '#fbbf24', prop: 'coffee', beard: '#4a3528',
-    },
-    omar: {
-      coat: '#5c3317', coatShade: '#3b1f0c', shirt: '#a8a29e', tieOrAccent: '#d97706',
-      pants: '#292524', skin: '#c48d68', skinShade: '#8c5d3f', hair: '#1c1917',
-      hatKind: 'flatcap', hatColor: '#44403c', hatTrim: '#78716c', prop: 'radio', beard: '#292524', glasses: true,
-    },
-    nadia: {
-      coat: '#1e40af', coatShade: '#172554', shirt: '#f97316', tieOrAccent: '#facc15',
-      pants: '#1e293b', skin: '#ecc2a1', skinShade: '#bf8e6b', hair: '#2c1914',
-      hatKind: 'hardhat', hatColor: '#eab308', hatTrim: '#fef08a', prop: 'wrench',
-    },
-    helena: {
-      coat: '#e2e8f0', coatShade: '#94a3b8', shirt: '#0d9488', tieOrAccent: '#34d399',
-      pants: '#1e293b', skin: '#f1cab0', skinShade: '#c79779', hair: '#7c2d12',
-      hatKind: 'none', hatColor: '#e2e8f0', hatTrim: '#34d399', prop: 'clipboard', stethoscope: true,
-    },
-    chen: {
-      coat: '#a16207', coatShade: '#713f12', shirt: '#1e293b', tieOrAccent: '#fbbf24',
-      pants: '#0f172a', skin: '#e5b78e', skinShade: '#b0825a', hair: '#334155',
-      hatKind: 'captain', hatColor: '#0f172a', hatTrim: '#f59e0b', prop: 'lantern', beard: '#64748b',
-    },
-    tomas: {
-      coat: '#451a03', coatShade: '#271002', shirt: '#991b1b', tieOrAccent: '#f59e0b',
-      pants: '#1c1917', skin: '#dfa782', skinShade: '#ad7753', hair: '#cbd5e1',
-      hatKind: 'visor', hatColor: '#065f46', hatTrim: '#94a3b8', prop: 'caliper', beard: '#e2e8f0', glasses: true,
-    },
-    martha: {
-      coat: '#581c87', coatShade: '#3b0764', shirt: '#f8fafc', tieOrAccent: '#eab308',
-      pants: '#1e1b4b', skin: '#8c5334', skinShade: '#5e341e', hair: '#0f172a',
-      hatKind: 'none', hatColor: '#3b0764', hatTrim: '#f59e0b', prop: 'radio',
-    },
-    'doc-reza': {
-      coat: '#f1f5f9', coatShade: '#cbd5e1', shirt: '#1e3a8a', tieOrAccent: '#22d3ee',
-      pants: '#334155', skin: '#dfb18c', skinShade: '#ac7e59', hair: '#1e293b',
-      hatKind: 'none', hatColor: '#cbd5e1', hatTrim: '#22d3ee', prop: 'tablet', beard: '#334155', glasses: true, stethoscope: true,
-    },
-    sarge: {
-      coat: '#365314', coatShade: '#1a2e05', shirt: '#1e293b', tieOrAccent: '#a3e635',
-      pants: '#1f2937', skin: '#c98e68', skinShade: '#915f40', hair: '#27272a',
-      hatKind: 'beret', hatColor: '#15803d', hatTrim: '#fde047', prop: 'shotgun',
-    },
-    skipper: {
-      coat: '#1e293b', coatShade: '#0f172a', shirt: '#7f1d1d', tieOrAccent: '#f8fafc',
-      pants: '#090d14', skin: '#dca782', skinShade: '#a67452', hair: '#94a3b8',
-      hatKind: 'captain', hatColor: '#f8fafc', hatTrim: '#0f172a', prop: 'compass', beard: '#94a3b8',
-    },
-    armorer: {
-      coat: '#7f1d1d', coatShade: '#450a0a', shirt: '#27272a', tieOrAccent: '#f97316',
-      pants: '#18181b', skin: '#d89f79', skinShade: '#a16b49', hair: '#09090b',
-      hatKind: 'headband', hatColor: '#dc2626', hatTrim: '#facc15', prop: 'ammo-belt',
-    },
-  };
-
-  const pal = map[keeperId] ?? map.curtis;
+  const pal = getKeeperVisual(keeperId);
   const ty = -86 + breathe;
 
   withCrispOutline(ctx, 140, 215, (kCtx) => {
@@ -1344,6 +1270,7 @@ export function drawSaveRoomKeeperHD(
     px(kCtx, -5, ty - 4, 10, 6, pal.skinShade);
     pxRoundRect(kCtx, -10, hy, 20, 24, 5, pal.skin);
     px(kCtx, -10, hy + 2, 5, 19, pal.skinShade);
+    px(kCtx, 3, hy + 4, 5, 6, pal.skinHighlight);
     px(kCtx, -11, hy - 2, 22, 7, pal.hair);
     if (keeperId === 'helena') {
       px(kCtx, -12, hy + 4, 5, 16, pal.hair);
@@ -1351,8 +1278,8 @@ export function drawSaveRoomKeeperHD(
     }
     px(kCtx, -5, hy + 9, 4, 3, '#f8fafc');
     px(kCtx, 3, hy + 9, 4, 3, '#f8fafc');
-    px(kCtx, -3, hy + 9, 2, 3, '#0f172a');
-    px(kCtx, 5, hy + 9, 2, 3, '#0f172a');
+    px(kCtx, -3, hy + 9, 2, 3, pal.eye);
+    px(kCtx, 5, hy + 9, 2, 3, pal.eye);
     if (pal.glasses) {
       kCtx.strokeStyle = '#cbd5e1';
       kCtx.lineWidth = 1.6;
@@ -2276,6 +2203,8 @@ export function drawEnemyHD(ctx: CanvasRenderingContext2D, en: EnemyEntity, time
   const moving = Math.abs(en.vx) > 4 && !isDead;
   const step = moving ? Math.sin(time * 11 + en.id.length) : 0;
   const flash = en.flashTimer > 0;
+  const visual = getEnemyVisual(en.type);
+  const { palette, proportions } = visual;
 
   if (isDead && deathProgress > 0.6) {
     pxRoundRect(ctx, -36, -6, 72, 8, 3, en.faction === 'zombie' ? 'rgba(101, 163, 13, 0.55)' : 'rgba(153, 27, 27, 0.62)');
@@ -2288,12 +2217,12 @@ export function drawEnemyHD(ctx: CanvasRenderingContext2D, en: EnemyEntity, time
 
   withCrispOutline(ctx, 135, 220, (eCtx) => {
     if (en.faction === 'zombie') {
-      const legH = Math.round(H * 0.37);
+      const legH = Math.round(H * proportions.legRatio);
       const legTop = -legH;
       const kneeY = -Math.round(legH * 0.48);
-      const legA = step * 13;
+      const legA = step * (proportions.wideLegs ? 11 : 13);
 
-      const drawZombieLegs = (pantCol: string, rotCol: string, bloodCol: string, wide = false) => {
+      const drawZombieLegs = (pantCol: string, rotCol: string, bloodCol: string, wide = proportions.wideLegs) => {
         const spread = wide ? 10 : 7;
         const thick = wide ? 13 : 10;
         pxLine(eCtx, -spread, legTop, -spread - 3 - legA * 0.4, kneeY, thick, flash ? '#fff' : pantCol);
@@ -2307,267 +2236,354 @@ export function drawEnemyHD(ctx: CanvasRenderingContext2D, en: EnemyEntity, time
         pxRoundRect(eCtx, spread - 1 + legA * 0.7, -9, thick + 3, 6, 2, '#1c1917');
       };
 
-      const torsoH = Math.round(H * 0.38);
+      const torsoH = Math.round(H * proportions.torsoRatio);
       const torsoY = legTop - torsoH + 4;
-      const reach = en.state === 'attack' || en.state === 'alert' ? 9 : 0;
+      const reach = en.state === 'attack' || en.state === 'alert' ? proportions.armReach : 0;
 
       if (en.type === 'zombie-shambler') {
-        const skin = flash ? '#fff' : '#6f9167';
-        const shade = flash ? '#fff' : '#435e3e';
-        drawZombieLegs('#1e293b', skin, '#991b1b');
-        pxRoundRect(eCtx, -17, torsoY, 34, torsoH, 4, '#334155');
-        px(eCtx, -17, torsoY + 3, 7, torsoH - 6, '#1e293b');
-        px(eCtx, -4, torsoY + 2, 10, 14, '#cbd5e1');
-        px(eCtx, -1, torsoY + 4, 4, 15, '#991b1b');
-        pxRoundRect(eCtx, 1, torsoY + 14, 14, 17, 3, '#7f1d1d');
+        const skin = flash ? '#fff' : palette.skin;
+        const shade = flash ? '#fff' : palette.skinShade;
+        drawZombieLegs(palette.clothShade, palette.metal, palette.wound);
+        pxRoundRect(eCtx, -17, torsoY, 34, torsoH, 4, flash ? '#fff' : palette.cloth);
+        px(eCtx, -17, torsoY + 3, 7, torsoH - 6, flash ? '#fff' : palette.clothShade);
+        px(eCtx, -4, torsoY + 2, 10, 14, palette.trim);
+        px(eCtx, -1, torsoY + 4, 4, 15, palette.wound);
+        pxRoundRect(eCtx, 1, torsoY + 14, 14, 17, 3, palette.accent);
         for (let ry = 0; ry < 3; ry++) {
-          px(eCtx, 3, torsoY + 16 + ry * 5, 10, 2.5, '#f1f5f9');
+          px(eCtx, 3, torsoY + 16 + ry * 5, 10, 2.5, palette.skinHighlight);
         }
         const hy = torsoY - 25;
         px(eCtx, -5, hy, 20, 24, skin);
         px(eCtx, -7, hy + 3, 22, 16, skin);
         px(eCtx, -7, hy + 3, 7, 17, shade);
-        px(eCtx, -5, hy - 2, 10, 4, '#1c1917');
+        px(eCtx, -5, hy - 2, 10, 4, palette.leather);
         px(eCtx, 4, hy + 6, 8, 5, '#090b10');
-        pxDisc(eCtx, 9, hy + 8.5, 2, '#fde047');
-        pxRoundRect(eCtx, 3, hy + 14, 12, 8, 2, '#450a0a');
-        px(eCtx, 5, hy + 14, 3, 3, '#f8fafc');
-        px(eCtx, 10, hy + 14, 3, 3, '#f8fafc');
-        pxLine(eCtx, -10, torsoY + 10, -16, torsoY + 34, 7, '#334155');
-        px(eCtx, -17, torsoY + 33, 5, 7, '#e2e8f0');
+        pxDisc(eCtx, 9, hy + 8.5, 2, palette.eye);
+        pxRoundRect(eCtx, 3, hy + 14, 12, 8, 2, palette.leather);
+        px(eCtx, 5, hy + 14, 3, 3, palette.skinHighlight);
+        px(eCtx, 10, hy + 14, 3, 3, palette.skinHighlight);
+        pxLine(eCtx, -10, torsoY + 10, -16, torsoY + 34, 7, palette.cloth);
+        px(eCtx, -17, torsoY + 33, 5, 7, palette.trim);
         pxRoundRect(eCtx, 4, torsoY + 6, 25 + reach, 9, 3, skin);
-        px(eCtx, 4, torsoY + 6, 9, 9, '#334155');
-        px(eCtx, 27 + reach, torsoY + 8, 6, 6, '#991b1b');
+        px(eCtx, 4, torsoY + 6, 9, 9, palette.cloth);
+        px(eCtx, 27 + reach, torsoY + 8, 6, 6, palette.wound);
       } else if (en.type === 'zombie-stalker') {
-        const skin = flash ? '#fff' : '#4a7a64';
-        const shade = flash ? '#fff' : '#294a3b';
-        drawZombieLegs('#273549', '#dc2626', '#dc2626');
+        const skin = flash ? '#fff' : palette.skin;
+        const shade = flash ? '#fff' : palette.skinShade;
+        drawZombieLegs(palette.clothShade, palette.wound, palette.wound);
         const lean = 5;
-        pxRoundRect(eCtx, -14 + lean, torsoY + 4, 28, torsoH - 2, 5, '#1e293b');
-        px(eCtx, -8 + lean, torsoY + 10, 18, 12, '#7f1d1d');
+        pxRoundRect(eCtx, -14 + lean, torsoY + 4, 28, torsoH - 2, 5, flash ? '#fff' : palette.cloth);
+        px(eCtx, -8 + lean, torsoY + 10, 18, 12, palette.accent);
         for (let vy = 0; vy < 4; vy++) {
-          pxRoundRect(eCtx, -19 + lean, torsoY + 6 + vy * 9, 8, 5, 1, '#e2e8f0');
-          px(eCtx, -21 + lean, torsoY + 7 + vy * 9, 3, 3, '#94a3b8');
+          pxRoundRect(eCtx, -19 + lean, torsoY + 6 + vy * 9, 8, 5, 1, palette.trim);
+          px(eCtx, -21 + lean, torsoY + 7 + vy * 9, 3, 3, palette.metal);
         }
         const hy = torsoY - 21;
         pxRoundRect(eCtx, -2 + lean, hy, 22, 22, 4, skin);
         px(eCtx, -2 + lean, hy + 2, 7, 18, shade);
         pxRoundRect(eCtx, 6 + lean, hy + 5, 10, 5, 2, '#020617');
-        pxDisc(eCtx, 12 + lean, hy + 7.5, 2.5, '#ef4444');
-        px(eCtx, 15 + lean, hy + 7, 1.5, 1.5, '#fff');
-        pxRoundRect(eCtx, 6 + lean, hy + 13, 14, 9, 2, '#450a0a');
+        pxDisc(eCtx, 12 + lean, hy + 7.5, 2.5, palette.eye);
+        px(eCtx, 15 + lean, hy + 7, 1.5, 1.5, palette.skinHighlight);
+        pxRoundRect(eCtx, 6 + lean, hy + 13, 14, 9, 2, palette.leather);
         for (let tx = 0; tx < 3; tx++) {
-          px(eCtx, 7 + lean + tx * 4, hy + 13, 2, 4, '#f8fafc');
-          px(eCtx, 8 + lean + tx * 4, hy + 19, 2, 3, '#f8fafc');
+          px(eCtx, 7 + lean + tx * 4, hy + 13, 2, 4, palette.skinHighlight);
+          px(eCtx, 8 + lean + tx * 4, hy + 19, 2, 3, palette.skinHighlight);
         }
         pxLine(eCtx, 4 + lean, torsoY + 9, 24 + reach, torsoY + 14, 7, skin);
-        px(eCtx, 20 + reach, torsoY + 10, 4, 8, '#cbd5e1');
-        pxLine(eCtx, 26 + reach, torsoY + 12, 36 + reach, torsoY + 8, 2.5, '#e2e8f0');
-        pxLine(eCtx, 26 + reach, torsoY + 15, 37 + reach, torsoY + 16, 2.5, '#dc2626');
-        pxLine(eCtx, 26 + reach, torsoY + 18, 35 + reach, torsoY + 23, 2.5, '#e2e8f0');
+        px(eCtx, 20 + reach, torsoY + 10, 4, 8, palette.metal);
+        pxLine(eCtx, 26 + reach, torsoY + 12, 36 + reach, torsoY + 8, 2.5, palette.trim);
+        pxLine(eCtx, 26 + reach, torsoY + 15, 37 + reach, torsoY + 16, 2.5, palette.wound);
+        pxLine(eCtx, 26 + reach, torsoY + 18, 35 + reach, torsoY + 23, 2.5, palette.trim);
       } else if (en.type === 'zombie-spitter') {
-        // 3) SPITTER / TOXIC MUTANT: Bright Yellow Bio-Hazmat Suit + Acid Backpack Tank + Glowing Green Visor
-        const skin = flash ? '#fff' : '#4a7a42';
-        const glow = Math.sin(time * 8 + en.id.length) > 0 ? '#d9f99d' : '#84cc16';
-        drawZombieLegs('#a16207', '#84cc16', '#65a30d');
-        // Glowing green chemical tank backpack
-        pxRoundRect(eCtx, -24, torsoY + 2, 12, 26, 3, '#1e293b');
-        pxRoundRect(eCtx, -22, torsoY + 6, 8, 18, 2, '#65a30d');
-        px(eCtx, -20, torsoY + 10, 4, 10, glow);
-        // Bright quarantine yellow hazmat suit
-        pxRoundRect(eCtx, -16, torsoY, 34, torsoH, 4, '#eab308');
-        px(eCtx, -16, torsoY + 3, 8, torsoH - 6, '#ca8a04');
+        // Acid Spitter: a quarantine-yellow silhouette with a twin-tank rig and
+        // a luminous respirator jaw, not a recolored walker.
+        const skin = flash ? '#fff' : palette.skin;
+        const glow = Math.sin(time * 8 + en.id.length) > 0 ? palette.skinHighlight : palette.accent;
+        drawZombieLegs(palette.clothShade, palette.accent, palette.wound);
+        // Twin chemical tanks and pressure hose.
+        pxRoundRect(eCtx, -27, torsoY + 1, 11, 28, 3, palette.metal);
+        pxRoundRect(eCtx, -23, torsoY + 5, 6, 19, 2, palette.accent);
+        pxRoundRect(eCtx, -14, torsoY + 1, 9, 24, 3, '#1e293b');
+        pxRoundRect(eCtx, -12, torsoY + 5, 5, 16, 2, '#22d3ee');
+        px(eCtx, -21, torsoY + 9, 3, 10, glow);
+        pxLine(eCtx, -7, torsoY + 7, 5, torsoY + 14, 2, palette.trim);
+        // Bright quarantine hazmat suit with warning strip.
+        pxRoundRect(eCtx, -16, torsoY, 34, torsoH, 4, flash ? '#fff' : palette.cloth);
+        px(eCtx, -16, torsoY + 3, 8, torsoH - 6, palette.clothShade);
         px(eCtx, -4, torsoY + 14, 14, 16, '#14532d');
-        pxDisc(eCtx, 7, torsoY + 14, 7, '#84cc16');
+        pxDisc(eCtx, 7, torsoY + 14, 7, palette.accent);
         pxDisc(eCtx, 7, torsoY + 14, 3.5, glow);
-        // Torn yellow hazmat hood + cracked gas mask visor + dripping acid jaw
+        px(eCtx, -10, torsoY + 6, 24, 3, palette.trim);
+        // Torn yellow hazmat hood + cracked gas mask visor + dripping acid jaw.
         const hy = torsoY - 26;
-        pxRoundRect(eCtx, -7, hy - 2, 24, 26, 5, '#eab308');
+        pxRoundRect(eCtx, -7, hy - 2, 24, 26, 5, flash ? '#fff' : palette.cloth);
         pxRoundRect(eCtx, -2, hy + 3, 18, 19, 3, skin);
         pxRoundRect(eCtx, 4, hy + 5, 11, 7, 2, '#020617');
         px(eCtx, 6, hy + 6, 8, 5, glow);
         pxRoundRect(eCtx, 5, hy + 14, 14, 9, 2, '#14532d');
-        px(eCtx, 13, hy + 21, 3, 9, '#bef264');
-        pxRoundRect(eCtx, 4, torsoY + 8, 22 + reach, 8, 3, '#ca8a04');
-        px(eCtx, 25 + reach, torsoY + 9, 6, 7, '#84cc16');
+        px(eCtx, 13, hy + 21, 3, 9, palette.skinHighlight);
+        pxRoundRect(eCtx, 4, torsoY + 8, 22 + reach, 8, 3, palette.clothShade);
+        px(eCtx, 25 + reach, torsoY + 9, 6, 7, palette.accent);
       } else if (en.type === 'zombie-brute') {
-        // 4) BRUTE / SPIKE MUTANT: Armored Spiked Pauldrons, Iron Jaw Helmet, Chain & Rebar Club
-        const skin = flash ? '#fff' : '#58697d';
-        const shade = flash ? '#fff' : '#334155';
+        // Chain Brute: oversized plated shoulders, riveted jaw guard and a
+        // readable swinging chain/rebar silhouette.
+        const skin = flash ? '#fff' : palette.skin;
+        const shade = flash ? '#fff' : palette.skinShade;
         const chainSway = Math.sin(time * 5 + en.id.length) * 5;
-        drawZombieLegs('#1e293b', '#475569', '#7f1d1d', true);
-        pxRoundRect(eCtx, -26, torsoY - 4, 52, torsoH + 4, 5, '#451a03');
-        pxRoundRect(eCtx, -29, torsoY - 6, 17, 19, 4, '#334155');
-        pxRoundRect(eCtx, 12, torsoY - 6, 17, 19, 4, '#475569');
-        // Metallic iron shoulder spikes (like Spike Mutant!)
-        pxLine(eCtx, -24, torsoY - 5, -31, torsoY - 19, 4, '#cbd5e1');
-        pxLine(eCtx, -14, torsoY - 5, -18, torsoY - 18, 4, '#94a3b8');
-        pxLine(eCtx, 18, torsoY - 5, 25, torsoY - 19, 4, '#cbd5e1');
-        pxRoundRect(eCtx, -14, torsoY + 10, 28, 16, 2, '#475569');
-        px(eCtx, -10, torsoY + 13, 20, 10, '#64748b');
+        drawZombieLegs(palette.clothShade, palette.metal, palette.wound);
+        pxRoundRect(eCtx, -26 * proportions.shoulderScale, torsoY - 4, 52 * proportions.shoulderScale, torsoH + 4, 5, palette.leather);
+        pxRoundRect(eCtx, -29 * proportions.shoulderScale, torsoY - 6, 17, 19, 4, palette.clothShade);
+        pxRoundRect(eCtx, 12 * proportions.shoulderScale, torsoY - 6, 17, 19, 4, palette.cloth);
+        // Metallic iron shoulder spikes.
+        pxLine(eCtx, -24 * proportions.shoulderScale, torsoY - 5, -31 * proportions.shoulderScale, torsoY - 19, 4, palette.trim);
+        pxLine(eCtx, -14 * proportions.shoulderScale, torsoY - 5, -18 * proportions.shoulderScale, torsoY - 18, 4, palette.metal);
+        pxLine(eCtx, 18 * proportions.shoulderScale, torsoY - 5, 25 * proportions.shoulderScale, torsoY - 19, 4, palette.trim);
+        pxRoundRect(eCtx, -14, torsoY + 10, 28, 16, 2, palette.metal);
+        px(eCtx, -10, torsoY + 13, 20, 10, palette.cloth);
+        for (let rivet = -8; rivet <= 8; rivet += 8) pxDisc(eCtx, rivet, torsoY + 15, 1.5, palette.trim);
         const hy = torsoY - 26;
-        pxRoundRect(eCtx, -11, torsoY - 6, 26, 7, 2, '#334155');
+        pxRoundRect(eCtx, -11, torsoY - 6, 26, 7, 2, palette.clothShade);
         pxRoundRect(eCtx, -9, hy, 24, 24, 4, skin);
         px(eCtx, -9, hy + 2, 8, 20, shade);
-        pxLine(eCtx, -2, hy + 4, 8, hy + 7, 2, '#991b1b');
+        pxLine(eCtx, -2, hy + 4, 8, hy + 7, 2, palette.wound);
         px(eCtx, 4, hy + 8, 9, 5, '#090b10');
-        pxDisc(eCtx, 9, hy + 10.5, 2.5, '#f97316');
-        pxRoundRect(eCtx, 2, hy + 16, 14, 8, 2, '#1e293b'); // iron jaw muzzle
-        pxLine(eCtx, 18, torsoY + 18, 20 + chainSway, torsoY + 42, 4, '#94a3b8');
-        pxLine(eCtx, -20, torsoY + 18, -22 + chainSway * 0.7, torsoY + 38, 4, '#64748b');
+        pxDisc(eCtx, 9, hy + 10.5, 2.5, palette.eye);
+        pxRoundRect(eCtx, 2, hy + 16, 14, 8, 2, palette.metal); // iron jaw muzzle
+        pxLine(eCtx, 18, torsoY + 18, 20 + chainSway, torsoY + 42, 4, palette.metal);
+        pxLine(eCtx, -20, torsoY + 18, -22 + chainSway * 0.7, torsoY + 38, 4, palette.metal);
         pxRoundRect(eCtx, 14, torsoY + 4, 18, 22, 4, skin);
-        pxLine(eCtx, 26, torsoY + 16, 40 + reach, torsoY - 8, 6, '#475569');
-        px(eCtx, 37 + reach, torsoY - 12, 8, 8, '#991b1b');
+        pxLine(eCtx, 26, torsoY + 16, 40 + reach, torsoY - 8, 6, palette.weapon);
+        px(eCtx, 37 + reach, torsoY - 12, 8, 8, palette.wound);
       } else if (en.type === 'zombie-riot') {
-        const skin = flash ? '#fff' : '#566d7a';
-        const shade = flash ? '#fff' : '#2c3d47';
-        drawZombieLegs('#0f172a', '#334155', '#b91c1c', true);
-        pxRoundRect(eCtx, -19, torsoY, 38, torsoH, 3, '#1e293b');
-        pxRoundRect(eCtx, -15, torsoY + 5, 30, 20, 2, '#334155');
-        px(eCtx, -13, torsoY + 10, 7, 10, '#0f172a');
+        const skin = flash ? '#fff' : palette.skin;
+        const shade = flash ? '#fff' : palette.skinShade;
+        drawZombieLegs(palette.clothShade, palette.metal, palette.wound);
+        pxRoundRect(eCtx, -19 * proportions.shoulderScale, torsoY, 38 * proportions.shoulderScale, torsoH, 3, flash ? '#fff' : palette.cloth);
+        pxRoundRect(eCtx, -15 * proportions.shoulderScale, torsoY + 5, 30 * proportions.shoulderScale, 20, 2, palette.clothShade);
+        px(eCtx, -13 * proportions.shoulderScale, torsoY + 10, 7, 10, '#0f172a');
         px(eCtx, -3, torsoY + 10, 7, 10, '#0f172a');
-        pxDisc(eCtx, 10, torsoY + 11, 3.5, '#fbbf24');
-        px(eCtx, -19, torsoY + 26, 38, 6, '#090b10');
-        px(eCtx, -16, torsoY + 2, 4, 8, '#ef4444');
+        pxDisc(eCtx, 10, torsoY + 11, 3.5, palette.trim);
+        px(eCtx, -19 * proportions.shoulderScale, torsoY + 26, 38 * proportions.shoulderScale, 6, '#090b10');
+        px(eCtx, -16 * proportions.shoulderScale, torsoY + 2, 4, 8, palette.wound);
         const hy = torsoY - 26;
         pxRoundRect(eCtx, -8, hy, 23, 25, 4, skin);
         px(eCtx, -8, hy + 2, 7, 21, shade);
         pxDisc(eCtx, 3, hy + 3, 14, '#0f172a');
-        pxDisc(eCtx, 3, hy + 3, 11, '#1d4ed8');
+        pxDisc(eCtx, 3, hy + 3, 11, palette.weapon);
         px(eCtx, -8, hy + 8, 24, 5, '#0f172a');
         pxRoundRect(eCtx, 6, hy + 4, 13, 12, 2, 'rgba(56, 189, 248, 0.72)');
-        pxLine(eCtx, 8, hy + 5, 16, hy + 14, 1.5, '#f8fafc');
-        pxDisc(eCtx, 10, hy + 9, 2.2, '#38bdf8');
-        pxRoundRect(eCtx, 5, hy + 16, 12, 8, 2, '#450a0a');
-        px(eCtx, 7, hy + 16, 3, 3, '#f8fafc');
+        pxLine(eCtx, 8, hy + 5, 16, hy + 14, 1.5, palette.skinHighlight);
+        pxDisc(eCtx, 10, hy + 9, 2.2, palette.eye);
+        pxRoundRect(eCtx, 5, hy + 16, 12, 8, 2, palette.leather);
+        px(eCtx, 7, hy + 16, 3, 3, palette.skinHighlight);
         pxRoundRect(eCtx, 2, torsoY + 8, 20, 10, 3, '#1e3a5f');
+        // A separate riot shield silhouette reads even at the 480px logical scale.
         if (!isDead) {
           pxRoundRect(eCtx, 18, torsoY - 14, 17, torsoH + legH - 22, 4, '#0f172a');
-          pxRoundRect(eCtx, 20, torsoY - 12, 13, torsoH + legH - 26, 3, '#334155');
-          pxRoundRect(eCtx, 22, torsoY - 5, 9, 14, 2, '#38bdf8');
-          px(eCtx, 20, torsoY + 18, 13, 6, '#e2e8f0');
-          px(eCtx, 22, torsoY + 34, 4, 4, '#94a3b8');
-          px(eCtx, 27, torsoY + 46, 5, 5, '#991b1b');
+          pxRoundRect(eCtx, 20, torsoY - 12, 13, torsoH + legH - 26, 3, palette.cloth);
+          pxRoundRect(eCtx, 22, torsoY - 5, 9, 14, 2, palette.trim);
+          px(eCtx, 20, torsoY + 18, 13, 6, palette.skinHighlight);
+          px(eCtx, 22, torsoY + 34, 4, 4, palette.metal);
+          px(eCtx, 27, torsoY + 46, 5, 5, palette.wound);
         }
       } else if (en.type === 'zombie-bloater') {
-        // 6) BLOATER / CHEM MUTANT: Bioluminescent Chem Vials + Multi-Cyst Belly + Huge Club Arm
-        const skin = flash ? '#fff' : '#65803d';
+        // Bloater: a low, broad silhouette with pressure vials and a
+        // pulsing multi-cyst abdomen that telegraphs the explosive threat.
+        const skin = flash ? '#fff' : palette.skin;
         const throb = 2 + Math.sin(time * 9 + en.id.length) * 3.4;
-        drawZombieLegs('#1e2412', skin, '#a3e635', true);
-        // Back chemical vials sticking out of shoulder
+        drawZombieLegs(palette.clothShade, skin, palette.accent);
+        // Back chemical vials sticking out of shoulder.
         pxRoundRect(eCtx, -23, torsoY - 14, 8, 24, 2, '#0f172a');
-        px(eCtx, -21, torsoY - 10, 4, 16, '#84cc16');
+        px(eCtx, -21, torsoY - 10, 4, 16, palette.accent);
         pxRoundRect(eCtx, -13, torsoY - 18, 8, 22, 2, '#0f172a');
-        px(eCtx, -11, torsoY - 14, 4, 14, '#22d3ee');
-        pxDisc(eCtx, -2, torsoY + torsoH * 0.54, W * 0.44 + throb * 0.35, '#2b3817');
-        pxDisc(eCtx, 3, torsoY + torsoH * 0.57, W * 0.38 + throb * 0.45, '#4d7c0f');
-        pxDisc(eCtx, 7, torsoY + torsoH * 0.60, W * 0.25 + throb * 0.4, '#ea580c');
-        pxDisc(eCtx, 9, torsoY + torsoH * 0.54, 7 + throb * 0.35, '#fde047');
-        pxDisc(eCtx, -12, torsoY + torsoH * 0.44, 7, '#84cc16');
-        pxDisc(eCtx, 15, torsoY + torsoH * 0.72, 6, '#bef264');
+        px(eCtx, -11, torsoY - 14, 4, 14, palette.trim);
+        pxDisc(eCtx, -2, torsoY + torsoH * 0.54, W * 0.44 + throb * 0.35, palette.clothShade);
+        pxDisc(eCtx, 3, torsoY + torsoH * 0.57, W * 0.38 + throb * 0.45, palette.cloth);
+        pxDisc(eCtx, 7, torsoY + torsoH * 0.60, W * 0.25 + throb * 0.4, palette.wound);
+        pxDisc(eCtx, 9, torsoY + torsoH * 0.54, 7 + throb * 0.35, palette.trim);
+        pxDisc(eCtx, -12, torsoY + torsoH * 0.44, 7, palette.accent);
+        pxDisc(eCtx, 15, torsoY + torsoH * 0.72, 6, palette.skinHighlight);
         pxLine(eCtx, -14, torsoY + 10, 4, torsoY + 32, 2.5, '#1a2e05');
         const hy = torsoY - 18;
         pxDisc(eCtx, 5, hy + 11, 13, skin);
         px(eCtx, 7, hy + 6, 8, 5, '#090b10');
-        pxDisc(eCtx, 12, hy + 8.5, 2.5, '#fb923c');
-        pxRoundRect(eCtx, 7, hy + 14, 11, 7, 2, '#450a0a');
-        pxRoundRect(eCtx, 12, torsoY + 6, 20 + reach * 0.6, 14, 5, '#4d7c0f');
-        pxDisc(eCtx, 30 + reach * 0.6, torsoY + 14, 7, '#84cc16');
+        pxDisc(eCtx, 12, hy + 8.5, 2.5, palette.eye);
+        pxRoundRect(eCtx, 7, hy + 14, 11, 7, 2, palette.leather);
+        pxRoundRect(eCtx, 12, torsoY + 6, 20 + reach * 0.6, 14, 5, palette.cloth);
+        pxDisc(eCtx, 30 + reach * 0.6, torsoY + 14, 7, palette.accent);
       } else {
-        // 7) CRIMSON MUTANT: Crystal-Spined Apex Predator
-        const skin = flash ? '#fff' : '#9f1239';
-        const shade = flash ? '#fff' : '#4c0519';
-        const crys = Math.sin(time * 7 + en.id.length) > 0 ? '#fb7185' : '#f43f5e';
-        drawZombieLegs('#180c10', '#be123c', '#f43f5e');
-        pxRoundRect(eCtx, -17, torsoY, 34, torsoH, 4, '#271217');
+        // Crimson mutant: the tall crystal-spined apex predator.
+        const skin = flash ? '#fff' : palette.skin;
+        const shade = flash ? '#fff' : palette.skinShade;
+        const crys = Math.sin(time * 7 + en.id.length) > 0 ? palette.skinHighlight : palette.accent;
+        drawZombieLegs(palette.clothShade, palette.wound, palette.accent);
+        pxRoundRect(eCtx, -17 * proportions.shoulderScale, torsoY, 34 * proportions.shoulderScale, torsoH, 4, palette.clothShade);
         pxRoundRect(eCtx, -14, torsoY + 2, 28, torsoH - 6, 3, shade);
-        pxDisc(eCtx, 2, torsoY + 16, 8, '#be123c');
-        pxDisc(eCtx, 2, torsoY + 16, 4.5, '#fda4af');
-        px(eCtx, -8, torsoY + 12, 8, 2.5, '#e2e8f0');
-        px(eCtx, 5, torsoY + 12, 8, 2.5, '#e2e8f0');
+        pxDisc(eCtx, 2, torsoY + 16, 8, palette.wound);
+        pxDisc(eCtx, 2, torsoY + 16, 4.5, palette.skinHighlight);
+        px(eCtx, -8, torsoY + 12, 8, 2.5, palette.trim);
+        px(eCtx, 5, torsoY + 12, 8, 2.5, palette.trim);
         pxLine(eCtx, -15, torsoY + 4, -27, torsoY - 18, 6, crys);
-        pxLine(eCtx, -13, torsoY + 18, -24, torsoY + 6, 5, '#e11d48');
-        pxLine(eCtx, 12, torsoY + 2, 21, torsoY - 16, 5, '#fda4af');
+        pxLine(eCtx, -13, torsoY + 18, -24, torsoY + 6, 5, palette.wound);
+        pxLine(eCtx, 12, torsoY + 2, 21, torsoY - 16, 5, palette.skinHighlight);
         const hy = torsoY - 26;
         pxRoundRect(eCtx, -7, hy, 22, 25, 4, skin);
         px(eCtx, -7, hy + 2, 7, 21, shade);
         px(eCtx, 4, hy + 5, 10, 4, '#090b10');
-        pxDisc(eCtx, 8, hy + 7, 2, '#fecdd3');
-        pxDisc(eCtx, 13, hy + 7, 1.8, '#fb7185');
-        pxRoundRect(eCtx, 4, hy + 14, 14, 10, 2, '#450a0a');
-        px(eCtx, 6, hy + 14, 3, 4, '#fff');
-        px(eCtx, 12, hy + 14, 3, 4, '#fff');
+        pxDisc(eCtx, 8, hy + 7, 2, palette.eye);
+        pxDisc(eCtx, 13, hy + 7, 1.8, palette.accent);
+        pxRoundRect(eCtx, 4, hy + 14, 14, 10, 2, palette.leather);
+        px(eCtx, 6, hy + 14, 3, 4, palette.skinHighlight);
+        px(eCtx, 12, hy + 14, 3, 4, palette.skinHighlight);
         pxRoundRect(eCtx, 4, torsoY + 6, 22 + reach, 9, 3, skin);
         pxLine(eCtx, 24 + reach, torsoY + 9, 41 + reach, torsoY + 4, 4, crys);
-        pxLine(eCtx, 24 + reach, torsoY + 12, 39 + reach, torsoY + 20, 3.5, '#fda4af');
+        pxLine(eCtx, 24 + reach, torsoY + 12, 39 + reach, torsoY + 20, 3.5, palette.skinHighlight);
       }
     } else {
-      const armorMap: Record<string, { suit: string; trim: string; hat: string; skin: string; weapon: string }> = {
-        'gang-thug': { suit: '#7c2d12', trim: '#fb923c', hat: '#b91c1c', skin: '#e2a984', weapon: '#64748b' },
-        'mafia-guard': { suit: '#1e293b', trim: '#f59e0b', hat: '#0f172a', skin: '#dfb090', weapon: '#94a3b8' },
-        'mafia-enforcer': { suit: '#312e81', trim: '#a855f7', hat: '#1e1b4b', skin: '#d89f7c', weapon: '#e2e8f0' },
-        'cartel-gunner': { suit: '#450a0a', trim: '#f43f5e', hat: '#991b1b', skin: '#d49a76', weapon: '#475569' },
-        'boss-vern': { suit: '#581c87', trim: '#f43f5e', hat: '#2e1065', skin: '#e5b18a', weapon: '#e2e8f0' },
-        'boss-crane': { suit: '#134e4a', trim: '#2dd4bf', hat: '#042f2e', skin: '#d6a580', weapon: '#cbd5e1' },
-        'boss-rico': { suit: '#7c2d12', trim: '#fb923c', hat: '#431407', skin: '#c98e6b', weapon: '#facc15' },
-        'boss-marcus': { suit: '#7f1d1d', trim: '#38bdf8', hat: '#090d16', skin: '#e5b18a', weapon: '#94a3b8' },
-        'boss-salazar': { suit: '#4c0519', trim: '#ef4444', hat: '#881337', skin: '#d9a483', weapon: '#fde047' },
-      };
-      const ap = armorMap[en.type] ?? armorMap['gang-thug'];
-      const suit = flash ? '#ffffff' : ap.suit;
+      // Human enemies and bosses share the same proportions pipeline, but their
+      // palette, face treatment, headwear, and carried gear come from a unique
+      // visual profile for every faction member.
+      const suit = flash ? '#ffffff' : palette.cloth;
 
-      const legH = Math.round(H * 0.39);
+      const legH = Math.round(H * proportions.legRatio);
       const legTop = -legH;
       const kneeY = -Math.round(legH * 0.48);
-      const legA = step * 13;
-      pxLine(eCtx, -7, legTop, -10 - legA * 0.4, kneeY, 11, '#090b10');
-      pxLine(eCtx, -10 - legA * 0.4, kneeY, -12 - legA * 0.7, -14, 10, '#090b10');
-      pxRoundRect(eCtx, -17 - legA * 0.7, -9, 14, 6, 2, '#1c1917');
-      pxLine(eCtx, 6, legTop, 10 + legA * 0.4, kneeY, 11, '#1e293b');
-      pxLine(eCtx, 10 + legA * 0.4, kneeY, 8 + legA * 0.7, -14, 10, '#1e293b');
-      pxRoundRect(eCtx, 3 + legA * 0.7, -9, 15, 6, 2, '#0f172a');
+      const legA = step * (proportions.wideLegs ? 11 : 13);
+      pxLine(eCtx, -7, legTop, -10 - legA * 0.4, kneeY, 11, palette.clothShade);
+      pxLine(eCtx, -10 - legA * 0.4, kneeY, -12 - legA * 0.7, -14, 10, palette.clothShade);
+      pxRoundRect(eCtx, -17 - legA * 0.7, -9, 14, 6, 2, palette.leather);
+      pxLine(eCtx, 6, legTop, 10 + legA * 0.4, kneeY, 11, palette.cloth);
+      pxLine(eCtx, 10 + legA * 0.4, kneeY, 8 + legA * 0.7, -14, 10, palette.cloth);
+      pxRoundRect(eCtx, 3 + legA * 0.7, -9, 15, 6, 2, palette.clothShade);
 
-      const torsoH = Math.round(H * 0.39);
+      const torsoH = Math.round(H * proportions.torsoRatio);
       const torsoY = legTop - torsoH + 4;
-      const torsoW = Math.round(W * 0.68);
+      const torsoW = Math.round(W * 0.68 * proportions.shoulderScale);
       pxRoundRect(eCtx, -torsoW / 2, torsoY, torsoW, torsoH, 3, suit);
       px(eCtx, -torsoW / 2, torsoY + 2, 8, torsoH - 4, 'rgba(0,0,0,0.28)');
       for (let sx = -torsoW / 2 + 12; sx < torsoW / 2 - 4; sx += 8) {
         px(eCtx, sx, torsoY + 4, 1.5, torsoH - 8, 'rgba(255,255,255,0.08)');
       }
-      px(eCtx, -4, torsoY + 2, 10, 10, '#e2e8f0');
-      px(eCtx, -2, torsoY + 10, 6, 8, '#cbd5e1');
-      px(eCtx, 0, torsoY + 4, 4, 18, ap.trim);
-      px(eCtx, 8, torsoY + 10, 6, 4, '#f8fafc');
-      px(eCtx, -torsoW / 2, torsoY + torsoH - 8, torsoW, 6, '#0f172a');
-      px(eCtx, 2, torsoY + torsoH - 8, 6, 6, '#eab308');
+      px(eCtx, -4, torsoY + 2, 10, 10, palette.skinHighlight);
+      px(eCtx, -2, torsoY + 10, 6, 8, palette.clothShade);
+      px(eCtx, 0, torsoY + 4, 4, 18, palette.trim);
+      px(eCtx, 8, torsoY + 10, 6, 4, palette.skinHighlight);
+      px(eCtx, -torsoW / 2, torsoY + torsoH - 8, torsoW, 6, palette.clothShade);
+      px(eCtx, 2, torsoY + torsoH - 8, 6, 6, palette.trim);
 
       if (en.isBoss) {
-        px(eCtx, -torsoW / 2 - 6, torsoY - 4, 14, 10, ap.trim);
-        px(eCtx, torsoW / 2 - 8, torsoY - 4, 14, 10, ap.trim);
+        px(eCtx, -torsoW / 2 - 6, torsoY - 4, 14, 10, palette.trim);
+        px(eCtx, torsoW / 2 - 8, torsoY - 4, 14, 10, palette.trim);
       }
 
       const headY = torsoY - 26;
-      pxRoundRect(eCtx, -9, headY, 20, 24, 4, flash ? '#fff' : ap.skin);
-      px(eCtx, 4, headY + 8, 8, 6, '#020617');
-      px(eCtx, 5, headY + 9, 3, 2, '#94a3b8');
-      if (en.type === 'cartel-gunner' || en.type === 'boss-marcus') {
-        px(eCtx, -6, headY + 14, 18, 10, '#1e293b');
-        px(eCtx, 6, headY + 16, 6, 4, ap.trim);
-      } else if (en.type === 'boss-salazar') {
-        px(eCtx, -2, headY + 18, 12, 8, '#18181b');
-      }
-      px(eCtx, -16, headY - 4, 32, 6, ap.hat);
-      px(eCtx, -10, headY - 12, 20, 10, ap.hat);
-      px(eCtx, -10, headY - 4, 20, 4, ap.trim);
+      const headSkin = flash ? '#fff' : palette.skin;
+      pxRoundRect(eCtx, -9, headY, 20, 24, 4, headSkin);
+      px(eCtx, -9, headY + 2, 5, 19, flash ? '#fff' : palette.skinShade);
+      px(eCtx, 4, headY + 4, 5, 6, palette.skinHighlight);
 
+      // Face identity: respirators, scars, monocles, masks, and lab optics
+      // remain readable at the game's 4x logical sprite scale.
+      if (visual.face === 'respirator' || visual.face === 'mask') {
+        pxRoundRect(eCtx, -4, headY + 13, 17, 10, 2, palette.clothShade);
+        px(eCtx, 1, headY + 15, 4, 6, palette.metal);
+        px(eCtx, 8, headY + 15, 4, 6, palette.metal);
+      } else if (visual.face === 'lab-visor') {
+        pxRoundRect(eCtx, 1, headY + 7, 14, 8, 2, palette.clothShade);
+        px(eCtx, 3, headY + 9, 10, 4, palette.accent);
+        px(eCtx, 5, headY + 9, 3, 2, palette.skinHighlight);
+      } else if (visual.face === 'monocle') {
+        px(eCtx, 5, headY + 8, 7, 7, palette.clothShade);
+        pxDisc(eCtx, 8, headY + 11, 2, palette.eye);
+        pxLine(eCtx, 11, headY + 13, 15, headY + 20, 1, palette.trim);
+        px(eCtx, -5, headY + 9, 6, 2, palette.eye);
+      } else if (visual.face === 'cigar') {
+        px(eCtx, -4, headY + 15, 16, 8, palette.clothShade);
+        px(eCtx, 10, headY + 17, 8, 2, palette.leather);
+        px(eCtx, 17, headY + 17, 2, 2, palette.trim);
+      } else {
+        px(eCtx, -5, headY + 8, 7, 4, palette.skinHighlight);
+        px(eCtx, 5, headY + 8, 7, 4, palette.skinHighlight);
+        px(eCtx, -3, headY + 9, 3, 3, palette.eye);
+        px(eCtx, 7, headY + 9, 3, 3, palette.eye);
+        px(eCtx, 2, headY + 13, 4, 2, palette.skinShade);
+        if (visual.face === 'scar') {
+          pxLine(eCtx, -2, headY + 15, 5, headY + 21, 1.5, palette.wound);
+        }
+      }
+
+      // Headwear is a silhouette decision, not a shared cap recolor.
+      if (visual.headwear === 'bandana') {
+        px(eCtx, -13, headY - 3, 27, 6, palette.accent);
+        px(eCtx, 8, headY + 2, 8, 8, palette.accent);
+      } else if (visual.headwear === 'guard-cap') {
+        pxRoundRect(eCtx, -12, headY - 8, 24, 9, 2, palette.clothShade);
+        px(eCtx, -16, headY - 2, 28, 4, palette.trim);
+        px(eCtx, -1, headY - 6, 4, 3, palette.accent);
+      } else if (visual.headwear === 'fedora') {
+        px(eCtx, -17, headY - 4, 34, 5, palette.clothShade);
+        pxRoundRect(eCtx, -10, headY - 12, 21, 10, 2, palette.clothShade);
+        px(eCtx, -10, headY - 4, 21, 3, palette.trim);
+      } else if (visual.headwear === 'enforcer-crown') {
+        px(eCtx, -16, headY - 4, 34, 6, palette.clothShade);
+        px(eCtx, -11, headY - 13, 22, 10, palette.cloth);
+        pxLine(eCtx, -8, headY - 13, -5, headY - 20, 3, palette.trim);
+        pxLine(eCtx, 0, headY - 13, 0, headY - 21, 3, palette.trim);
+        pxLine(eCtx, 8, headY - 13, 5, headY - 20, 3, palette.trim);
+      } else if (visual.headwear === 'respirator') {
+        pxRoundRect(eCtx, -12, headY - 6, 25, 8, 2, palette.clothShade);
+        px(eCtx, -8, headY - 4, 17, 3, palette.trim);
+        px(eCtx, 11, headY + 1, 5, 11, palette.accent);
+      } else if (visual.headwear === 'bio-visor') {
+        pxRoundRect(eCtx, -14, headY - 4, 29, 6, 2, palette.clothShade);
+        px(eCtx, -8, headY - 2, 21, 3, palette.accent);
+        px(eCtx, 2, headY - 2, 5, 1.5, palette.skinHighlight);
+      } else if (visual.headwear === 'officer-cap') {
+        pxRoundRect(eCtx, -12, headY - 10, 24, 9, 2, palette.clothShade);
+        px(eCtx, -16, headY - 3, 30, 4, palette.accent);
+        px(eCtx, -3, headY - 8, 7, 3, palette.trim);
+      } else if (visual.headwear === 'crimson-poncho') {
+        px(eCtx, -15, headY - 2, 31, 6, palette.clothShade);
+        px(eCtx, -11, headY - 12, 23, 11, palette.cloth);
+        px(eCtx, -7, headY - 4, 15, 2, palette.trim);
+      } else {
+        px(eCtx, -8, headY - 4, 17, 5, palette.clothShade);
+      }
+
+      // Hand, weapon, and profile-specific carried equipment.
       pxRoundRect(eCtx, 2, torsoY + 8, 22, 10, 2, suit);
-      px(eCtx, 22, torsoY + 10, 6, 6, ap.skin);
-      px(eCtx, 24, torsoY + 12, 8, 10, '#451a03');
-      px(eCtx, 26, torsoY + 6, en.isBoss ? 38 : 26, 7, ap.weapon);
-      px(eCtx, 32, torsoY + 12, 10, 4, '#1e293b');
+      px(eCtx, 22, torsoY + 10, 6, 6, palette.skin);
+      px(eCtx, 24, torsoY + 12, 8, 10, palette.leather);
+      px(eCtx, 26, torsoY + 6, en.isBoss ? 38 : 26, 7, palette.weapon);
+      px(eCtx, 32, torsoY + 12, 10, 4, palette.clothShade);
+
+      if (visual.accessory === 'bandolier') {
+        pxLine(eCtx, -torsoW / 2 + 4, torsoY + 4, torsoW / 2 - 4, torsoY + torsoH - 5, 3, palette.leather);
+        for (let i = 0; i < 4; i++) px(eCtx, -torsoW / 2 + 8 + i * 8, torsoY + 10 + i * 6, 4, 5, palette.trim);
+      } else if (visual.accessory === 'radio') {
+        pxRoundRect(eCtx, -torsoW / 2 - 2, torsoY + 12, 9, 16, 2, palette.clothShade);
+        px(eCtx, -torsoW / 2, torsoY + 15, 5, 5, palette.accent);
+      } else if (visual.accessory === 'pauldrons') {
+        pxRoundRect(eCtx, -torsoW / 2 - 6, torsoY - 5, 16, 11, 2, palette.trim);
+        pxRoundRect(eCtx, torsoW / 2 - 10, torsoY - 5, 16, 11, 2, palette.trim);
+        px(eCtx, -torsoW / 2 - 2, torsoY - 3, 8, 3, palette.skinHighlight);
+      } else if (visual.accessory === 'bio-canisters') {
+        pxRoundRect(eCtx, -torsoW / 2 - 8, torsoY + 1, 9, 25, 2, palette.clothShade);
+        px(eCtx, -torsoW / 2 - 5, torsoY + 5, 4, 16, palette.accent);
+        px(eCtx, torsoW / 2 - 1, torsoY + 5, 4, 16, palette.trim);
+      } else if (visual.accessory === 'cigar') {
+        px(eCtx, 12, headY + 17, 9, 2, palette.leather);
+        px(eCtx, 20, headY + 17, 2, 2, palette.trim);
+      } else if (visual.accessory === 'officer-medal') {
+        pxDisc(eCtx, -2, torsoY + 13, 4, palette.trim);
+        px(eCtx, -3, torsoY + 10, 2, 4, palette.accent);
+      } else if (visual.accessory === 'gold-weapon') {
+        px(eCtx, 26, torsoY + 5, en.isBoss ? 38 : 26, 3, palette.trim);
+        px(eCtx, 40, torsoY + 5, 7, 3, palette.skinHighlight);
+      }
+
       if (en.state === 'aiming') {
-        px(eCtx, en.isBoss ? 64 : 52, torsoY + 8, 36, 2, 'rgba(239, 68, 68, 0.85)');
+        px(eCtx, en.isBoss ? 64 : 52, torsoY + 8, 36, 2, palette.accent);
       }
     }
   }, '#05080f', 2.2);
