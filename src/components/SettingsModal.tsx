@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { audioEngine } from '../engine/AudioEngine';
 import { tr } from '../i18n/translations';
 import { GameSettings } from '../types/game';
@@ -13,18 +13,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onUpdate
   const lang = settings.language;
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="noir-modal-backdrop" dir={dir} onClick={onClose}>
-      <div className="noir-modal settings-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
+    <div className="noir-modal-backdrop menu-modal-backdrop" dir={dir} onClick={onClose}>
+      <div className="noir-modal settings-modal menu-surface" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header settings-header">
           <div>
             <span className="badge-cyan">⚙ {tr(lang, 'settingsBadge')}</span>
-            <h2>{tr(lang, 'settingsTitle')}</h2>
+            <h2 id="settings-title">{tr(lang, 'settingsTitle')}</h2>
+            <p className="menu-modal-kicker">{lang === 'fa' ? 'تجربهٔ شب را مطابق سلیقهٔ خود تنظیم کن.' : 'Tune the night to match the way you play.'}</p>
           </div>
-          <button className="btn-ghost" onClick={onClose}>
-            {tr(lang, 'close')} ✕
-          </button>
+          <button className="btn-ghost menu-close" type="button" onClick={onClose} aria-label={tr(lang, 'close')}>✕</button>
         </div>
+        <div className="settings-save-status"><span>●</span>{lang === 'fa' ? 'تنظیمات به‌طور خودکار ذخیره می‌شوند' : 'SETTINGS SAVE AUTOMATICALLY'}</div>
 
         <div className="settings-grid">
           {/* Language */}

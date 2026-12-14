@@ -5,6 +5,7 @@ import { DETECTIVE_EN, getDistrictMeta, tr } from '../i18n/translations';
 import { DETECTIVES } from '../story/campaignData';
 import { CampaignProgress, Language, SaveRoomSnapshot } from '../types/game';
 import { CharacterPreviewCanvas } from './CharacterPreviewCanvas';
+import { SaveLoadModal } from './SaveLoadModal';
 
 let lastPickedMenuScene = -1;
 export function pickNextMenuSceneIndex(current?: number, total = MAIN_MENU_SCENES.length): number {
@@ -51,6 +52,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [sceneIdx, setSceneIdx] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [saveLoadOpen, setSaveLoadOpen] = useState(false);
   const [, setAudioTick] = useState(0);
 
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
@@ -177,16 +179,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
             {/* Vertical Menu Action Stack */}
             <nav className="mm-menu-stack" aria-label={tr(lang, 'mainMenu')}>
-              {savedRun && (
-                <button
-                  type="button"
-                  className="mm-item-btn hero-green"
-                  onClick={onResumeSavedRun}
-                >
-                  <span>💾 {tr(lang, 'loadGame')}</span>
-                  <small>{getDistrictMeta(savedRun.seasonId, lang).shortName}</small>
-                </button>
-              )}
+              <button
+                type="button"
+                className={`mm-item-btn mm-save-load-entry ${savedRun ? 'hero-green' : ''}`}
+                onClick={() => setSaveLoadOpen(true)}
+              >
+                <span className="mm-item-copy">
+                  <span className="mm-action-icon" aria-hidden="true">▣</span>
+                  <span>{lang === 'fa' ? 'مدیریت ذخیره‌ها' : 'Save / Load Game'}</span>
+                </span>
+                <small>{savedRun ? getDistrictMeta(savedRun.seasonId, lang).shortName : (lang === 'fa' ? 'جایگاه امن' : 'Safe room slot')}</small>
+              </button>
 
               {hasSavedOrOngoing && (
                 <button
@@ -272,6 +275,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
         </div>
       </div>
+      {saveLoadOpen && (
+        <SaveLoadModal
+          savedRun={savedRun}
+          lang={lang}
+          onLoad={() => {
+            setSaveLoadOpen(false);
+            onResumeSavedRun();
+          }}
+          onClose={() => setSaveLoadOpen(false)}
+        />
+      )}
     </div>
   );
 };
